@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>中文大冒險 3.0 聯賽版</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ===== THEME 1: MINECRAFT (Milo, Aidan, Ethan) ===== */
+:root, [data-theme="minecraft"] {
+  --bg: #131c17;
+  --bg-pattern: radial-gradient(circle at 20% 0%, rgba(46, 204, 113, 0.16), transparent 55%), linear-gradient(180deg, #131c17 0%, #0d1410 100%);
+  --panel: #1b2820;
+  --card: #223329;
+  --card-soft: #1a261f;
+  --border: #365241;
+  --accent: #34d399;
+  --accent-strong: #10b981;
+  --accent-text: #06281c;
+  --gold: #fbbf24;
+  --danger: #f87171;
+  --text: #f0fdf4;
+  --muted: #9ca3af;
+  --radius: 12px;
+  --shadow: 0 6px 20px rgba(0,0,0,0.45);
+}
+
+/* ===== THEME 2: SNAKES & LADDERS (Ollie) ===== */
+[data-theme="snakes"] {
+  --bg: #fef9ef;
+  --bg-pattern: radial-gradient(circle at 80% 0%, rgba(251, 191, 36, 0.22), transparent 55%), linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  --panel: #ffffff;
+  --card: #ffffff;
+  --card-soft: #fff7ed;
+  --border: #fed7aa;
+  --accent: #f97316;
+  --accent-strong: #ea580c;
+  --accent-text: #ffffff;
+  --gold: #d97706;
+  --danger: #dc2626;
+  --text: #1e293b;
+  --muted: #64748b;
+  --radius: 16px;
+  --shadow: 0 6px 20px rgba(234, 88, 12, 0.12);
+}
+
+body {
+  background-image: var(--bg-pattern);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top, 0px) + 10px, 44px) max(env(safe-area-inset-right, 0px) + 12px, 12px) max(env(safe-area-inset-bottom, 0px) + 10px, 12px) max(env(safe-area-inset-left, 0px) + 12px, 12px);
+  gap: 8px;
+}
+
+/* ===== HUD ===== */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+}
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.player-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text);
+}
+.player-avatar {
+  font-size: 1.25rem;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  border: 2px solid var(--border);
+  background: var(--card-soft);
+  color: var(--text);
+  cursor: pointer;
+  min-height: 36px;
+}
+.pill-league {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #451a03;
+  border-color: #d97706;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+}
+.pill-league:active { transform: scale(0.96); }
+.pill-streak { color: var(--gold); }
+.icon-btn {
+  background: var(--card);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 36px;
+}
+.icon-btn:active { transform: scale(0.96); }
+
+/* ===== LEVEL BAR & TABS ===== */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.level-select {
+  flex: 1 1 200px;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  min-height: 40px;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 240px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+.tab-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-strong);
+}
+.tab-btn.done::after {
+  content: '✓';
+  font-weight: 900;
+}
+
+/* ===== SNAKES & LADDERS TRACK (Ollie theme) ===== */
+.snakes-track {
+  display: none;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  gap: 6px;
+  align-items: center;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+[data-theme="snakes"] .snakes-track {
+  display: flex;
+}
+.track-cell {
+  min-width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid #fed7aa;
+  background: #fff7ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #9a3412;
+  flex-shrink: 0;
+}
+.track-cell.passed {
+  background: #fed7aa;
+  color: #7c2d12;
+}
+.track-cell.current {
+  background: #f97316;
+  color: #ffffff;
+  border-color: #c2410c;
+  transform: scale(1.12);
+}
+
+/* ===== MAIN STAGE ===== */
+.stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.banner-sync {
+  display: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+.banner-sync.show { display: block; }
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--card-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.sentence-box {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+  line-height: 1.7;
+  font-weight: 700;
+}
+.blank-slot {
+  display: inline-block;
+  min-width: 2.2em;
+  text-align: center;
+  border-bottom: 3px solid var(--accent);
+  color: var(--accent);
+  margin: 0 2px;
+}
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 0.94rem;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.08s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-strong);
+}
+.btn-gold {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #451a03;
+  border-color: #d97706;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.option-btn {
+  padding: 14px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: clamp(1.05rem, 2.8vw, 1.35rem);
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 54px;
+  text-align: center;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.option-btn:active { transform: scale(0.97); }
+.option-btn.correct {
+  background: #10b981;
+  color: #ffffff;
+  border-color: #059669;
+}
+.option-btn.wrong {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+.story-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.story-options .option-btn {
+  text-align: left;
+  font-size: clamp(0.95rem, 2.4vw, 1.08rem);
+  line-height: 1.45;
+  padding: 12px 14px;
+}
+
+.hint-box {
+  background: var(--card-soft);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  display: none;
+}
+.hint-box.show { display: block; }
+
+/* ===== HANDWRITING ===== */
+.hw-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+}
+.hw-canvas-wrap {
+  position: relative;
+  width: min(260px, 74vw);
+  height: min(260px, 74vw);
+  background: #ffffff;
+  border: 3px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.hw-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, transparent 49.5%, rgba(239,68,68,0.28) 49.5%, rgba(239,68,68,0.28) 50.5%, transparent 50.5%),
+    linear-gradient(to bottom, transparent 49.5%, rgba(239,68,68,0.28) 49.5%, rgba(239,68,68,0.28) 50.5%, transparent 50.5%);
+}
+.hw-guide-char {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(190px, 54vw);
+  color: rgba(148, 163, 184, 0.35);
+  pointer-events: none;
+  font-weight: 400;
+}
+#hw-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  z-index: 2;
+}
+.hw-info {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hw-char-title {
+  font-size: 2.2rem;
+  font-weight: 900;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.hw-pinyin {
+  font-size: 1.15rem;
+  color: var(--accent);
+  font-weight: 800;
+}
+.hw-meta {
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.hw-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.word-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* ===== STORY ===== */
+.story-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  font-size: clamp(1rem, 2.6vw, 1.15rem);
+  line-height: 1.85;
+}
+.idiom-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #451a03;
+  font-weight: 900;
+  font-size: 0.82rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+/* ===== COMPLETION CARD ===== */
+.complete-card {
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ===== MODALS ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.modal-title {
+  font-size: 1.18rem;
+  font-weight: 900;
+}
+.league-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 2px solid var(--border);
+}
+.league-row.me {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.league-rank {
+  font-size: 1.25rem;
+  font-weight: 900;
+  min-width: 34px;
+  text-align: center;
+}
+.league-info {
+  flex: 1;
+  min-width: 0;
+}
+.league-name {
+  font-weight: 900;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.league-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.badge-mini {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  font-weight: 800;
+}
+.league-pts {
+  text-align: right;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.cheer-btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card-soft);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 34px;
+}
+.cheer-btn:active { transform: scale(0.95); }
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed;
+  bottom: max(env(safe-area-inset-bottom, 0px) + 18px, 24px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #111827;
+  color: #f9fafb;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 200;
+  max-width: 90vw;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.18);
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== LOCK SCREEN ===== */
+.lock-screen {
+  margin: auto;
+  max-width: 440px;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.input-field {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 560px) {
+  #app {
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+  .hud { padding: 6px 8px; }
+  .player-chip { font-size: 0.92rem; }
+  .pill { font-size: 0.8rem; padding: 4px 8px; }
+  .stage { padding: 12px; }
+  .tab-btn { font-size: 0.8rem; padding: 6px 4px; }
+  .options-grid { gap: 8px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HUD -->
+  <header class="hud" id="hud-bar" style="display:none;">
+    <div class="hud-group">
+      <div class="player-chip">
+        <span class="player-avatar" id="hud-avatar">⛏️</span>
+        <span id="hud-name">Milo</span>
+      </div>
+      <span class="pill pill-streak" id="hud-streak" title="連勝天數">🔥 0天</span>
+    </div>
+    <div class="hud-group">
+      <button class="pill pill-league" id="btn-open-league" type="button">🏆 聯賽 #–</button>
+      <button class="icon-btn" id="btn-sync" type="button" title="雲端同步">☁️</button>
+      <button class="icon-btn" id="btn-settings" type="button" title="設定">⚙️</button>
+    </div>
+  </header>
+
+  <!-- LEVEL SELECTOR & MODULE TABS -->
+  <div class="controls-bar" id="controls-bar" style="display:none;">
+    <select id="level-select" class="level-select" aria-label="選擇關卡"></select>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="recognition" id="tab-rec" type="button">⛏️ 選字</button>
+      <button class="tab-btn" data-tab="handwriting" id="tab-hw" type="button">✍️ 練字</button>
+      <button class="tab-btn" data-tab="story" id="tab-story" type="button">📖 故事</button>
+    </div>
+  </div>
+
+  <!-- OLLIE SNAKES & LADDERS VISUAL TRACK -->
+  <div class="snakes-track" id="snakes-track" aria-label="賽道進度"></div>
+
+  <!-- MAIN STAGE -->
+  <main class="stage" id="stage"></main>
+</div>
+
+<!-- LEAGUE MODAL -->
+<div class="modal-backdrop" id="league-modal" role="dialog" aria-modal="true" aria-labelledby="league-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="league-modal-title">🏆 每週中文聯賽排行榜</div>
+        <div style="font-size:0.8rem;color:var(--muted);" id="league-week-label">逢星期一重置 • 跨級公平計分</div>
+      </div>
+      <button class="icon-btn" id="btn-close-league" type="button">✕</button>
+    </div>
+    <div id="league-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div id="cheers-feed" style="font-size:0.82rem;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;"></div>
+  </div>
+</div>
+
+<!-- MONDAY RECAP MODAL -->
+<div class="modal-backdrop" id="recap-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🎊 上週聯賽頒獎典禮！</div>
+      <button class="icon-btn" id="btn-close-recap" type="button">✕</button>
+    </div>
+    <div id="recap-body" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <button class="btn btn-primary" id="btn-recap-ok" type="button">太棒了，開始本週新衝刺！🚀</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL (PARENT API URL ONLY) -->
+<div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ 雲端連線設定</div>
+      <button class="icon-btn" id="btn-close-settings" type="button">✕</button>
+    </div>
+    <div style="font-size:0.86rem;color:var(--muted);line-height:1.5;">
+      貼上你的 Google Apps Script 網路應用程式網址（<code>.../exec</code>），遊戲就會自動把進度與聯賽分數同步到 Google Drive，在 iPad 和 iPhone 之間無縫切換。
+    </div>
+    <input type="url" id="input-api-url" class="input-field" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="action-row" style="justify-content:flex-end;">
+      <button class="btn" id="btn-test-api" type="button">測試連線</button>
+      <button class="btn btn-primary" id="btn-save-api" type="button">儲存並同步</button>
+    </div>
+    <div id="settings-status" style="font-size:0.84rem;color:var(--muted);"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ============================================================================
+// CHINESE GAME 3.0 LEAGUE EDITION — SINGLE-FILE RESPONSIVE ENGINE
+// ============================================================================
+window.DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwQbQW2pWUsuHUfS9mcjGCqabrzwztcOJGfB9uwPv6nwKvmrqGe87rHzjojrSnp-E_S/exec"; // Paste your deployed Apps Script .../exec URL here before uploading to GitHub Pages
+window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade": "進階 Level 3 (Milo)", "theme": "minecraft", "calibrationLevel": 3, "levels": [{"levelId": "milo_v3_001", "date": "2026-12-21", "theme": "絲綢之路與敦煌莫高窟探秘", "isPlacement": false, "difficultyTier": 3, "recognition": [{"sentence": "兩千多年前，商隊牽著駱駝穿越茫茫戈壁，開闢出連接東西方的［ ］綢之路。", "answer": "絲", "options": ["絲", "線", "織", "綿"], "hint": "糸部，由兩個糸組成，指蠶吐出來的細線，如絲綢、髮絲、一絲不苟。", "socraticHint": "「絲」是兩個「糸」並排，代表珍貴柔滑的蠶「絲」喔！", "difficultyTier": 3}, {"sentence": "考古隊員小心翼翼地走進石窟，牆上歷經千年的彩色壁［ ］依然生動迷人。", "answer": "畫", "options": ["畫", "書", "圖", "刻"], "hint": "田部，上面是聿（筆），下面是田地界線，指圖畫、壁畫、繪畫。", "socraticHint": "古代工匠用顏料在洞窟牆壁上創作的藝術作品叫做壁「畫」！", "difficultyTier": 2}, {"sentence": "這座石窟藏有數萬卷古代手抄經書，是研究歷史極其珍［ ］的文獻。", "answer": "貴", "options": ["貴", "富", "費", "遺"], "hint": "貝部，古代用貝殼當貨幣，表示價值很高，如珍貴、寶貴、高貴。", "socraticHint": "下面有「貝」字旁，表示非常有價值、值得珍惜的珍「貴」文物！", "difficultyTier": 3}, {"sentence": "Milo 拿著手電筒仔細［ ］察壁畫上的飛天樂師，發現樂器造型十分精緻。", "answer": "觀", "options": ["觀", "視", "看", "覽"], "hint": "見部，右邊是「見」，指仔細看，如觀察、參觀、奇觀。", "socraticHint": "右邊是「見」，用心仔細查看每一個細節叫做「觀」察！", "difficultyTier": 3}, {"sentence": "古代工匠將礦石磨成細粉調配顏料，讓色彩在乾燥沙漠中［ ］久不褪。", "answer": "持", "options": ["持", "特", "待", "時"], "hint": "手部 (扌)，左邊提手旁，指握住、保持，如持久、堅持、支持。", "socraticHint": "左邊是提手旁（扌），形容維持很久都不改變叫做「持」久！", "difficultyTier": 3}, {"sentence": "為了防止風沙侵［ ］洞窟，科學家在沙丘上種植耐旱植物並架設防風網。", "answer": "蝕", "options": ["蝕", "融", "破", "損"], "hint": "虫部，左邊食字旁，右邊虫，指一點一點損耗，如侵蝕、日蝕、腐蝕。", "socraticHint": "風沙像小蟲慢慢咬掉岩石表面一樣，這個現象叫做侵「蝕」！", "difficultyTier": 4}, {"sentence": "數位修復團隊利用高解析度相機把洞窟完整［ ］錄下來，讓全球觀眾都能欣賞。", "answer": "紀", "options": ["紀", "記", "繼", "結"], "hint": "糸部，指記載、年代與規範，如紀錄、世紀、紀念。", "socraticHint": "左邊是糸部，把珍貴影像保存成檔案資料叫做「紀」錄！", "difficultyTier": 3}, {"sentence": "參觀結束後，Milo 感嘆古代工匠的智慧與毅力真是令人［ ］服。", "answer": "佩", "options": ["佩", "配", "伴", "倍"], "hint": "人部，左邊單人旁，指敬仰、心悅誠服，如佩服、敬佩、佩戴。", "socraticHint": "左邊是單人旁，打從心裡敬重別人的才能叫做「佩」服！", "difficultyTier": 4}], "handwriting": [{"char": "絲", "pinyin": "sī", "strokes": 12, "radical": "糸部", "words": ["絲綢", "髮絲", "一絲不苟"]}, {"char": "貴", "pinyin": "guì", "strokes": 12, "radical": "貝部", "words": ["珍貴", "寶貴", "高貴"]}, {"char": "觀", "pinyin": "guān", "strokes": 25, "radical": "見部", "words": ["觀察", "參觀", "奇觀"]}, {"char": "持", "pinyin": "chí", "strokes": 9, "radical": "手部 (扌)", "words": ["持久", "堅持", "支持"]}, {"char": "蝕", "pinyin": "shí", "strokes": 14, "radical": "虫部", "words": ["侵蝕", "日蝕", "月蝕"]}, {"char": "紀", "pinyin": "jì", "strokes": 9, "radical": "糸部", "words": ["紀錄", "世紀", "紀念"]}, {"char": "佩", "pinyin": "pèi", "strokes": 8, "radical": "人部", "words": ["佩服", "敬佩", "佩戴"]}, {"char": "畫", "pinyin": "huà", "strokes": 12, "radical": "田部", "words": ["壁畫", "繪畫", "圖畫"]}], "story": {"title": "絲綢之路與敦煌莫高窟探秘", "content": "在歷史博物館的特展廳裡，Milo 看見一座等比例重現的敦煌莫高窟模型。導覽員介紹說，一千六百多年前，商旅沿著絲綢之路穿越甘肅沙漠，在鳴沙山的懸崖上開鑿了數百個洞窟。古代工匠將青金石、孔雀石等天然礦物磨成細粉調配顏料，一筆一畫「精益求精」地描繪出飛天樂師、商隊駝鈴與古代農耕場景，讓整個石窟宛如一座埋藏在沙漠中的藝術寶庫。\n\n隨著歲月流逝，狂風與沙塵不斷侵蝕崖壁，加上遊客呼吸帶來的濕氣，壁畫開始出現剝落危機。現代保育科學家與工程師合作，先在洞窟外圍架設防風固沙網，再使用精密雷射掃描與高解析度攝影，將每一平方公分的壁畫完整建立數位檔案。如今，即使人們身在千里之外，也能透過螢幕細看千年色彩，這份守護文明的努力讓 Milo 深受感動。", "parts": [{"content": "在歷史博物館的特展廳裡，Milo 看見一座等比例重現的敦煌莫高窟模型。導覽員介紹說，一千六百多年前，商旅沿著絲綢之路穿越甘肅沙漠，在鳴沙山的懸崖上開鑿了數百個洞窟。古代工匠將青金石、孔雀石等天然礦物磨成細粉調配顏料，一筆一畫「精益求精」地描繪出飛天樂師、商隊駝鈴與古代農耕場景，讓整個石窟宛如一座埋藏在沙漠中的藝術寶庫。", "questions": [{"question": "故事中形容古代工匠「精益求精」地繪製壁畫，這句成語的意思是什麼？", "answer": "已經做得很好了，還要不斷改進、追求更完美", "options": ["已經做得很好了，還要不斷改進、追求更完美", "隨便畫幾筆就趕快收工去沙漠裡休息", "把舊顏料全部倒掉重新買現成的貼紙", "只畫簡單的線條，避免花費太多時間"], "isIdiom": true, "idiom": "精益求精", "idiomMeaning": "已經很好了，還要追求更加完美細緻。", "difficultyTier": 3}, {"question": "古代工匠是用什麼材料調配出能保存千年的壁畫顏料？", "answer": "將青金石、孔雀石等天然礦物磨成細粉", "options": ["將青金石、孔雀石等天然礦物磨成細粉", "把駱駝的毛浸泡在河水裡煮出顏色", "從海邊撿拾白色貝殼混合泥土塗抹", "直接用木炭和樹葉汁液塗在牆壁上"], "difficultyTier": 3}]}, {"content": "隨著歲月流逝，狂風與沙塵不斷侵蝕崖壁，加上遊客呼吸帶來的濕氣，壁畫開始出現剝落危機。現代保育科學家與工程師合作，先在洞窟外圍架設防風固沙網，再使用精密雷射掃描與高解析度攝影，將每一平方公分的壁畫完整建立數位檔案。如今，即使人們身在千里之外，也能透過螢幕細看千年色彩，這份守護文明的努力讓 Milo 深受感動。", "questions": [{"question": "除了狂風和沙塵的侵蝕，還有什麼因素會威脅到洞窟壁畫的保存？", "answer": "遊客呼吸帶來的濕氣", "options": ["遊客呼吸帶來的濕氣", "沙漠裡突然降下大雪", "洞窟裡長出高大的松樹", "商隊駱駝在洞口奔跑的聲音"], "difficultyTier": 3}, {"question": "科學家如何讓千里之外的人也能欣賞莫高窟壁畫？", "answer": "利用雷射掃描與高解析度攝影建立完整數位檔案", "options": ["利用雷射掃描與高解析度攝影建立完整數位檔案", "把洞窟的石壁切下來運到世界各地展覽", "請畫家憑記憶在紙上重新臨摹再影印", "把整個鳴沙山用巨大的玻璃罩蓋起來"], "difficultyTier": 3}]}]}}]}, "ollie": {"childId": "ollie", "childName": "Ollie", "grade": "基礎 Level 1 (Ollie)", "theme": "snakes", "calibrationLevel": 1, "levels": [{"levelId": "ollie_v3_001", "date": "2026-12-21", "theme": "小北極熊追尋彩色極光", "isPlacement": false, "difficultyTier": 1, "recognition": [{"sentence": "白茫茫的北極下著大［ ］，小北極熊踩出了一串圓圓的腳印。", "answer": "雪", "options": ["雪", "雨", "雲", "風"], "hint": "雨部，冬天從天空飄下來白白冷冷的冰花，如白雪、下雪、雪人。", "socraticHint": "上面是雨字頭，冬天冷冷白白飄下來的是大「雪」！", "difficultyTier": 1}, {"sentence": "夜晚的天空突然亮起一條綠色的彩［ ］，好像絲帶在跳舞！", "answer": "光", "options": ["光", "火", "星", "月"], "hint": "儿部，代表明亮發光的樣子，如極光、陽光、燈光。", "socraticHint": "天空亮晶晶照亮雪地的神奇彩帶叫做極「光」！", "difficultyTier": 1}, {"sentence": "小北極熊跟好朋友小海豹一起爬上高高的冰［ ］看風景。", "answer": "山", "options": ["山", "石", "土", "水"], "hint": "山部，象形字，像三座高高尖尖的山峰，如冰山、高山、爬山。", "socraticHint": "中間高、兩邊矮，像三座尖尖峰頂的就是「山」！", "difficultyTier": 1}, {"sentence": "小海豹滑下雪坡時開心地［ ］起雙手，發出一連串笑聲。", "answer": "拍", "options": ["拍", "拉", "推", "抱"], "hint": "手部 (扌)，左邊是手，右邊是白，指拍手、拍球、節拍。", "socraticHint": "左邊是提手旁（扌），開心時雙手啪啪作響就是「拍」手！", "difficultyTier": 1}, {"sentence": "Ollie 聽完故事後，拿出色筆把美麗的北極夜空［ ］了下來。", "answer": "畫", "options": ["畫", "寫", "讀", "唱"], "hint": "田部，用畫筆在紙上創作出圖案，如畫畫、圖畫、畫紙。", "socraticHint": "拿著彩色鉛筆在紙上塗上綠色極光，叫做「畫」下來！", "difficultyTier": 1}], "handwriting": [{"char": "雪", "pinyin": "xuě", "strokes": 11, "radical": "雨部", "words": ["白雪", "下雪", "雪人"]}, {"char": "光", "pinyin": "guāng", "strokes": 6, "radical": "儿部", "words": ["極光", "陽光", "燈光"]}, {"char": "山", "pinyin": "shān", "strokes": 3, "radical": "山部", "words": ["冰山", "高山", "爬山"]}, {"char": "拍", "pinyin": "pāi", "strokes": 8, "radical": "手部 (扌)", "words": ["拍手", "拍球", "節拍"]}, {"char": "畫", "pinyin": "huà", "strokes": 12, "radical": "田部", "words": ["畫畫", "圖畫", "畫筆"]}], "story": {"title": "小北極熊追尋彩色極光", "content": "冬天的一個晚上，Ollie 翻開繪本，看到一隻白白胖胖的小北極熊走出雪屋。突然，黑黑的夜空出現了一條會發光的綠色和紫色絲帶，在星星旁邊輕輕擺動！小北極熊「目不轉睛」地看著天空，趕緊叫來好朋友小海豹一起欣賞。\n\n牠們沿著閃亮的雪地走上小冰山，在山頂上看到極光把整個冰雪世界照得像彩色遊樂園一樣漂亮。小北極熊和小海豹開心地拍拍手，還約好明天要一起滑冰山呢！", "parts": [{"content": "冬天的一個晚上，Ollie 翻開繪本，看到一隻白白胖胖的小北極熊走出雪屋。突然，黑黑的夜空出現了一條會發光的綠色和紫色絲帶，在星星旁邊輕輕擺動！小北極熊「目不轉睛」地看著天空，趕緊叫來好朋友小海豹一起欣賞。", "questions": [{"question": "小北極熊走出雪屋時，在夜空中看到了什麼？", "answer": "會發光的綠色和紫色極光絲帶", "options": ["會發光的綠色和紫色極光絲帶", "一排飛過天空的紅色小風箏", "一座飄在雲朵上的白色大城堡", "一群正在唱歌的黃色小蜜蜂"], "difficultyTier": 1}, {"question": "故事說小北極熊「目不轉睛」地看著天空，這個成語是什麼意思？", "answer": "眼睛一動也不動，非常專心地盯著看", "options": ["眼睛一動也不動，非常專心地盯著看", "因為太冷了，趕快閉上眼睛去睡覺", "一邊轉圈圈一邊大聲數天空的星星", "左看看右看看，找不到小海豹在哪裡"], "isIdiom": true, "idiom": "目不轉睛", "idiomMeaning": "眼睛盯著一個地方看，非常專注、捨不得移開。", "difficultyTier": 1}]}, {"content": "牠們沿著閃亮的雪地走上小冰山，在山頂上看到極光把整個冰雪世界照得像彩色遊樂園一樣漂亮。小北極熊和小海豹開心地拍拍手，還約好明天要一起滑冰山呢！", "questions": [{"question": "小北極熊和小海豹走到哪裡去看極光？", "answer": "走上小冰山的山頂", "options": ["走上小冰山的山頂", "躲進溫暖的小雪屋裡面", "跳進冰冷的大海裡游泳", "坐在森林的大樹枝上面"], "difficultyTier": 1}, {"question": "看完漂亮的極光後，牠們約好明天一起做什麼？", "answer": "一起滑冰山", "options": ["一起滑冰山", "一起去抓大魚", "一起堆大雪人", "一起畫繪本"], "difficultyTier": 1}]}]}}]}, "aidan": {"childId": "aidan", "childName": "Aidan", "grade": "探索定級任務 (Aidan)", "theme": "minecraft", "calibrationLevel": 2, "levels": [{"levelId": "aidan_placement_001", "date": "2026-12-21", "theme": "火山島探險定級大挑戰", "isPlacement": true, "difficultyTier": 2, "recognition": [{"sentence": "Aidan 背起小背包，準備出發去探索神祕的火［ ］島！", "answer": "山", "options": ["山", "水", "木", "石"], "hint": "山部，像三座高高的山峰，如火山、高山。", "socraticHint": "會噴出岩漿、高高隆起的地形叫做火「山」！", "difficultyTier": 1}, {"sentence": "海風吹過沙灘，遠處的藍［ ］翻起一朵朵白色浪花。", "answer": "海", "options": ["海", "河", "湖", "池"], "hint": "水部 (氵)，指非常廣闊的大海，如海洋、海浪。", "socraticHint": "包圍整座小島、一望無際的藍色水面是大「海」！", "difficultyTier": 1}, {"sentence": "沿著小路往島內走，Aidan 發現石頭上藏著會發亮的綠色礦［ ］。", "answer": "石", "options": ["石", "土", "沙", "玉"], "hint": "石部，堅硬的岩石，如礦石、岩石、寶石。", "socraticHint": "山壁裡堅硬、能開採出寶物的叫做礦「石」！", "difficultyTier": 2}, {"sentence": "科學家拿著地圖，帶領大家一步一步［ ］索火山口的秘密。", "answer": "探", "options": ["探", "深", "找", "查"], "hint": "手部 (扌)，指尋找未知的事物，如探索、探險。", "socraticHint": "左邊是提手旁，深入未知地方尋找答案叫做「探」索！", "difficultyTier": 2}, {"sentence": "地底下的岩漿冷卻之後，會凝固成堅硬的黑褐色火［ ］岩。", "answer": "成", "options": ["成", "城", "誠", "盛"], "hint": "戈部，表示形成、變成，如形成、火成岩、成功。", "socraticHint": "由高溫岩漿冷卻形「成」的岩石叫做火「成」岩！", "difficultyTier": 3}, {"sentence": "火山灰雖然看似灰暗，其實含有豐富礦物質，能讓周圍土壤變得十分肥［ ］。", "answer": "沃", "options": ["沃", "妖", "躍", "淹"], "hint": "水部 (氵)，指土地滋潤、養分充足，如肥沃、沃土。", "socraticHint": "左邊三點水，形容泥土養分充足、植物長得茂盛叫做肥「沃」！", "difficultyTier": 4}], "handwriting": [{"char": "山", "pinyin": "shān", "strokes": 3, "radical": "山部", "words": ["火山", "高山", "山谷"]}, {"char": "海", "pinyin": "hǎi", "strokes": 10, "radical": "水部 (氵)", "words": ["大海", "海洋", "海風"]}, {"char": "探", "pinyin": "tàn", "strokes": 11, "radical": "手部 (扌)", "words": ["探索", "探險", "探望"]}, {"char": "石", "pinyin": "shí", "strokes": 5, "radical": "石部", "words": ["礦石", "岩石", "寶石"]}], "story": {"title": "Aidan 的火山島科學探險", "content": "星期六早上，Aidan 戴上探險帽，跟著地質隊來到太平洋上一座安靜的休眠火山島。沙灘上的沙子不是常見的淡黃色，而是亮晶晶的黑色！隊員告訴 Aidan，這些黑沙其實是古時候火山噴發後的玄武岩，經過千百年海浪不斷拍打磨細而成的。\n\n接著大家沿著木棧道往山坡走，Aidan 驚訝地發現火山周圍竟然長滿了翠綠的熱帶植物。原來火山灰裡含有豐富的礦物質，讓這裡的泥土變得非常肥沃。Aidan 覺得這趟旅程真是讓他「大開眼界」，迫不及待想把黑沙的故事分享給 Milo、Ollie 和 Ethan！", "parts": [{"content": "星期六早上，Aidan 戴上探險帽，跟著地質隊來到太平洋上一座安靜的休眠火山島。沙灘上的沙子不是常見的淡黃色，而是亮晶晶的黑色！隊員告訴 Aidan，這些黑沙其實是古時候火山噴發後的玄武岩，經過千百年海浪不斷拍打磨細而成的。", "questions": [{"question": "這座火山島沙灘上的沙子是什麼顏色的？", "answer": "亮晶晶的黑色", "options": ["亮晶晶的黑色", "軟綿綿的粉紅色", "淡淡的金黃色", "半透明的淺藍色"], "difficultyTier": 1}, {"question": "島上的黑沙是怎麼形成的？", "answer": "古代火山的玄武岩被海浪長期拍打磨細而成", "options": ["古代火山的玄武岩被海浪長期拍打磨細而成", "海裡的烏賊游到岸邊把沙子染成黑色", "島上的居民每天把木炭倒在沙灘上", "暴風雨把海底的黑色貝殼全部沖上岸"], "difficultyTier": 2}]}, {"content": "接著大家沿著木棧道往山坡走，Aidan 驚訝地發現火山周圍竟然長滿了翠綠的熱帶植物。原來火山灰裡含有豐富的礦物質，讓這裡的泥土變得非常肥沃。Aidan 覺得這趟旅程真是讓他「大開眼界」，迫不及待想把黑沙的故事分享給 Milo、Ollie 和 Ethan！", "questions": [{"question": "為什麼火山周圍能長滿翠綠的熱帶植物？", "answer": "因為火山灰含有豐富礦物質，讓土壤變得肥沃", "options": ["因為火山灰含有豐富礦物質，讓土壤變得肥沃", "因為地質隊每天幫所有樹木澆灌溫水", "因為火山口裡不斷流下清涼的淡水", "因為島上從來沒有風吹過，樹葉不會掉落"], "difficultyTier": 2}, {"question": "故事中說這趟旅程讓 Aidan「大開眼界」，這個成語的意思是什麼？", "answer": "見到了新奇的事物，大大增加了知識和見識", "options": ["見到了新奇的事物，大大增加了知識和見識", "站在高高的山頂上用望遠鏡比賽誰看得遠", "因為太早起床了，努力把眼睛張得大大的", "把探險地圖全部攤開鋪在沙灘上仔細檢查"], "isIdiom": true, "idiom": "大開眼界", "idiomMeaning": "看到從未見過的新奇事物，增長了許多見識。", "difficultyTier": 3}]}]}}]}, "ethan": {"childId": "ethan", "childName": "Ethan", "grade": "探索定級任務 (Ethan)", "theme": "minecraft", "calibrationLevel": 2, "levels": [{"levelId": "ethan_placement_001", "date": "2026-12-21", "theme": "恐龍化石考古定級大挑戰", "isPlacement": true, "difficultyTier": 2, "recognition": [{"sentence": "Ethan 拿著小刷子，輕輕掃去岩［ ］表面的沙土。", "answer": "石", "options": ["石", "木", "火", "水"], "hint": "石部，堅硬的石頭，如岩石、化石。", "socraticHint": "恐龍骨頭經過千萬年變成堅硬的化「石」喔！", "difficultyTier": 1}, {"sentence": "夜晚的營地很安靜，抬頭能看見滿天閃亮的星［ ］。", "answer": "星", "options": ["星", "雲", "雨", "風"], "hint": "日部，夜空中發光的天體，如星星、行星。", "socraticHint": "上面是「日」，下面是「生」，在黑夜裡一閃一閃的是星「星」！", "difficultyTier": 1}, {"sentence": "考古老師用捲尺仔細［ ］量恐龍腳印的長度與寬度。", "answer": "測", "options": ["測", "側", "則", "畫"], "hint": "水部 (氵)，指檢驗、量度，如測量、觀測。", "socraticHint": "左邊三點水，用尺量出長短大小叫做「測」量！", "difficultyTier": 2}, {"sentence": "根據泥岩上留下的足跡，科學家能推測這隻恐龍奔跑的［ ］度。", "answer": "速", "options": ["速", "快", "遠", "路"], "hint": "辵部 (辶)，指快慢的程度，如速度、快速、高速。", "socraticHint": "外面有走字底（辶），形容跑得有多快叫做「速」度！", "difficultyTier": 2}, {"sentence": "在顯微鏡下，研究員從琥珀裡發現了一隻保存完整的遠古昆［ ］。", "answer": "蟲", "options": ["蟲", "鳥", "魚", "獸"], "hint": "虫部，由三個虫組成，指小動物，如昆蟲、益蟲。", "socraticHint": "三個「虫」疊在一起，蝴蝶、甲蟲、螞蟻都屬於昆「蟲」！", "difficultyTier": 3}, {"sentence": "科學家小心拼接數百塊化石碎片，終於將整副恐龍骨架完美［ ］原。", "answer": "復", "options": ["復", "複", "覆", "腹"], "hint": "彳部，指回到原來的樣子，如復原、恢復、復興。", "socraticHint": "左邊雙人旁（彳），把破碎的骨頭拼回原本的模樣叫做「復」原！", "difficultyTier": 4}], "handwriting": [{"char": "石", "pinyin": "shí", "strokes": 5, "radical": "石部", "words": ["化石", "岩石", "石頭"]}, {"char": "星", "pinyin": "xīng", "strokes": 9, "radical": "日部", "words": ["星星", "行星", "星空"]}, {"char": "測", "pinyin": "cè", "strokes": 12, "radical": "水部 (氵)", "words": ["測量", "觀測", "預測"]}, {"char": "速", "pinyin": "sù", "strokes": 11, "radical": "辵部 (辶)", "words": ["速度", "快速", "加速"]}], "story": {"title": "Ethan 的恐龍化石考古營", "content": "週末，Ethan 參加了古生物考古體驗營。在陽光燦爛的模擬挖掘場裡，Ethan 拿著軟毛刷和小鏟子，一點一點撥開硬泥塊。突然，刷子碰到一塊彎彎的深棕色化石！老師笑著告訴 Ethan，這是一顆草食恐龍的牙齒模型，寬寬平平的形狀最適合磨碎樹葉和嫩枝。\n\n下午，大家進到實驗室學習怎麼測量恐龍腳印的間距，推算牠走路的速度。Ethan 發現發掘化石急不得，必須「循序漸進」、保持耐心，才能不弄傷珍貴的古生物線索。回家前，Ethan 決定把這份考古筆記分享給 Milo、Ollie 和 Aidan！", "parts": [{"content": "週末，Ethan 參加了古生物考古體驗營。在陽光燦爛的模擬挖掘場裡，Ethan 拿著軟毛刷和小鏟子，一點一點撥開硬泥塊。突然，刷子碰到一塊彎彎的深棕色化石！老師笑著告訴 Ethan，這是一顆草食恐龍的牙齒模型，寬寬平平的形狀最適合磨碎樹葉和嫩枝。", "questions": [{"question": "Ethan 在模擬挖掘場裡挖到了什麼化石模型？", "answer": "一顆草食恐龍的牙齒模型", "options": ["一顆草食恐龍的牙齒模型", "一隻海龜的圓形背殼", "一片古代的青銅寶劍", "一顆透明的綠色大寶石"], "difficultyTier": 1}, {"question": "草食恐龍寬寬平平的牙齒最適合做什麼？", "answer": "磨碎樹葉和嫩枝", "options": ["磨碎樹葉和嫩枝", "在泥土裡挖深洞", "咬碎堅硬的石頭", "抓住水裡的小魚"], "difficultyTier": 2}]}, {"content": "下午，大家進到實驗室學習怎麼測量恐龍腳印的間距，推算牠走路的速度。Ethan 發現發掘化石急不得，必須「循序漸進」、保持耐心，才能不弄傷珍貴的古生物線索。回家前，Ethan 決定把這份考古筆記分享給 Milo、Ollie 和 Aidan！", "questions": [{"question": "科學家是透過測量什麼來推算恐龍走路的速度？", "answer": "恐龍腳印之間的距離", "options": ["恐龍腳印之間的距離", "恐龍牙齒的重量大小", "挖掘場裡泥土的顏色", "實驗室裡顯微鏡的高度"], "difficultyTier": 2}, {"question": "故事中說發掘化石必須「循序漸進」，這個成語是什麼意思？", "answer": "按照一定的步驟，由淺入深慢慢推進", "options": ["按照一定的步驟，由淺入深慢慢推進", "用最快的速度把所有泥土一口氣挖光", "遇到困難就立刻換去挖掘別的地方", "一邊唱歌一邊隨意亂刷化石表面"], "isIdiom": true, "idiom": "循序漸進", "idiomMeaning": "依照順序一步一步慢慢前進，不急躁跳步。", "difficultyTier": 3}]}]}}]}};
+
+(function() {
+  'use strict';
+
+  var STORAGE_API_KEY = 'cg3_api_url';
+  var STORAGE_QUEUE_KEY = 'cg3_offline_queue_v1';
+
+  var state = {
+    childId: '',
+    token: '',
+    apiUrl: '',
+    online: false,
+    player: null,
+    levels: [],
+    currentLevelIdx: 0,
+    activeTab: 'recognition',
+    league: null,
+    dailyQuota: null,
+    // Per-level runtime tracking
+    recIdx: 0,
+    recAnswered: {},
+    hwIdx: 0,
+    hwDone: {},
+    storyPartIdx: 0,
+    storyAnswered: {},
+    retries: 0,
+    missedQuestions: {},
+    weakChars: [],
+    tierStats: { '1': { c: 0, t: 0 }, '2': { c: 0, t: 0 }, '3': { c: 0, t: 0 }, '4': { c: 0, t: 0 } },
+    submittedLevelsSession: {},
+    lastSubmitResult: {},
+    busy: false,
+    strokeCount: 0,
+    showGuide: true
+  };
+
+  var toastTimer = null;
+  var recAdvanceTimer = null;
+
+  function clearRecTimer() {
+    if (recAdvanceTimer) {
+      clearTimeout(recAdvanceTimer);
+      recAdvanceTimer = null;
+    }
+    state.busy = false;
+  }
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2600);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // ===== SAFE SPEECH SYNTHESIS (ANTI-OVERLAP) =====
+  function stopSpeech() {
+    try {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    } catch (e) {}
+  }
+
+  function speakChinese(text) {
+    stopSpeech();
+    if (!text || !window.speechSynthesis) return;
+    try {
+      var clean = String(text).replace(/［\s*］/g, '什麼');
+      var u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'zh-TW';
+      u.rate = 0.88;
+      var voices = window.speechSynthesis.getVoices() || [];
+      var zhVoice = voices.find(function(v) { return /zh[-_](TW|HK|CN)/i.test(v.lang); });
+      if (zhVoice) u.voice = zhVoice;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // Deterministic shuffle per question so options are randomized consistently
+  function shuffleDeterministic(arr, seedStr) {
+    var copy = arr.slice();
+    var h = 2166136261;
+    for (var i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    for (var j = copy.length - 1; j > 0; j--) {
+      h = Math.imul(h ^ (h >>> 15), 2246822507);
+      var k = Math.abs(h) % (j + 1);
+      var tmp = copy[j]; copy[j] = copy[k]; copy[k] = tmp;
+    }
+    return copy;
+  }
+
+  // ===== NETWORK LAYER (CORS FETCH + JSONP FALLBACK) =====
+  function resolveApiUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var fromQuery = (params.get('api') || '').trim();
+    if (fromQuery && /^https:\/\/script\.google\.com\//.test(fromQuery)) {
+      try { localStorage.setItem(STORAGE_API_KEY, fromQuery); } catch (e) {}
+      return fromQuery;
+    }
+    if (window.DEFAULT_API_URL && /^https:\/\//.test(window.DEFAULT_API_URL)) {
+      return window.DEFAULT_API_URL;
+    }
+    try {
+      return (localStorage.getItem(STORAGE_API_KEY) || '').trim();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function jsonpRequest(url) {
+    return new Promise(function(resolve, reject) {
+      var cbName = 'cg3_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      var script = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error('JSONP timeout'));
+      }, 15000);
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      window[cbName] = function(data) {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(data);
+      };
+      script.onerror = function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error('JSONP network error'));
+      };
+      script.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + cbName;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function apiGet(paramsObj) {
+    if (!state.apiUrl) throw new Error('NO_API_URL');
+    var qs = new URLSearchParams(paramsObj).toString();
+    var fullUrl = state.apiUrl + (state.apiUrl.indexOf('?') === -1 ? '?' : '&') + qs;
+    try {
+      var resp = await fetch(fullUrl, { method: 'GET', redirect: 'follow' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
+    } catch (e) {
+      return await jsonpRequest(fullUrl);
+    }
+  }
+
+  async function apiPost(payload) {
+    if (!state.apiUrl) throw new Error('NO_API_URL');
+    // Use text/plain to avoid CORS preflight on Google Apps Script Web Apps
+    var resp = await fetch(state.apiUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    return await resp.json();
+  }
+
+  // ===== OFFLINE QUEUE SYNC =====
+  function enqueueOfflineSubmission(payload) {
+    try {
+      var q = JSON.parse(localStorage.getItem(STORAGE_QUEUE_KEY) || '[]');
+      if (!Array.isArray(q)) q = [];
+      q.push(payload);
+      localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(q.slice(-10)));
+    } catch (e) {}
+  }
+
+  async function flushOfflineQueue() {
+    if (!state.apiUrl || !state.childId || !state.token) return;
+    var q = [];
+    try {
+      q = JSON.parse(localStorage.getItem(STORAGE_QUEUE_KEY) || '[]');
+    } catch (e) { q = []; }
+    if (!Array.isArray(q) || !q.length) return;
+    var remaining = [];
+    for (var i = 0; i < q.length; i++) {
+      try {
+        var res = await apiPost(q[i]);
+        if (!res || !res.ok) remaining.push(q[i]);
+      } catch (e) {
+        remaining.push(q[i]);
+      }
+    }
+    try { localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(remaining)); } catch (e) {}
+  }
+
+  // ===== INITIALIZATION & CLOUD BOOTSTRAP =====
+  async function init() {
+    var params = new URLSearchParams(window.location.search);
+    state.childId = (params.get('child') || '').toLowerCase().trim();
+    state.token = (params.get('t') || params.get('token') || '').trim();
+    state.apiUrl = resolveApiUrl();
+
+    bindStaticEvents();
+
+    if (!state.childId || (!state.token && state.apiUrl)) {
+      renderLockScreen('請使用爸爸媽媽分享給你的專屬連結開啟中文大冒險 3.0！');
+      return;
+    }
+
+    // If no API URL configured yet (e.g. local preview or offline demo), allow fallback bank if valid childId
+    if (!state.apiUrl) {
+      if (window.DEFAULT_BANKS[state.childId]) {
+        loadOfflineFallback('尚未設定雲端網址（目前為離線示範模式，點右上角 ⚙️ 貼上 Apps Script 網址即可連線聯賽）');
+      } else {
+        renderLockScreen('找不到這位小冒險家的資料，請確認專屬連結是否正確。');
+      }
+      return;
+    }
+
+    renderLoading('正在從雲端載入你的專屬關卡與聯賽排行榜…');
+    await bootstrapFromCloud();
+  }
+
+  async function bootstrapFromCloud() {
+    try {
+      await flushOfflineQueue();
+      var data = await apiGet({
+        action: 'bootstrap',
+        child: state.childId,
+        t: state.token
+      });
+      if (!data || !data.ok) {
+        if (data && data.error && data.error.indexOf('Unauthorized') !== -1) {
+          renderLockScreen('這個專屬連結無效或已更新，請向家長索取最新連結。');
+          return;
+        }
+        throw new Error((data && data.error) || 'Cloud error');
+      }
+      state.online = true;
+      state.player = data.player;
+      state.levels = Array.isArray(data.levels) && data.levels.length
+        ? data.levels
+        : (window.DEFAULT_BANKS[state.childId] ? window.DEFAULT_BANKS[state.childId].levels : []);
+      state.league = data.league || null;
+      state.dailyQuota = data.dailyQuota || null;
+      applyThemeAndShowUI();
+      maybeShowMondayRecap();
+    } catch (err) {
+      if (window.DEFAULT_BANKS[state.childId]) {
+        loadOfflineFallback('目前處於離線模式，完成後會在恢復網路時自動同步到聯賽！');
+      } else {
+        renderLockScreen('暫時無法連線至雲端伺服器，請稍後再試。');
+      }
+    }
+  }
+
+  function loadOfflineFallback(noticeMsg) {
+    var bank = window.DEFAULT_BANKS[state.childId];
+    state.online = false;
+    state.player = {
+      childId: state.childId,
+      displayName: bank.childName || state.childId,
+      theme: bank.theme || (state.childId === 'ollie' ? 'snakes' : 'minecraft'),
+      avatar: state.childId === 'ollie' ? '🏎️' : (state.childId === 'aidan' ? '🐉' : (state.childId === 'ethan' ? '🦕' : '⛏️')),
+      calibrationLevel: bank.calibrationLevel || 2,
+      placementDone: !bank.levels[0].isPlacement,
+      activeStreak: 0,
+      allTimeTrophies: 0,
+      completedLevels: []
+    };
+    state.levels = bank.levels.slice();
+    state.league = {
+      weekId: '離線模式',
+      standings: [
+        { childId: 'milo', displayName: 'Milo', avatar: '⛏️', weeklyPoints: 0, accuracyPct: 0, activeStreak: 0, allTimeTrophies: 0, rank: 1, liveBadges: [], cheersReceived: 0 },
+        { childId: 'ollie', displayName: 'Ollie', avatar: '🏎️', weeklyPoints: 0, accuracyPct: 0, activeStreak: 0, allTimeTrophies: 0, rank: 2, liveBadges: [], cheersReceived: 0 },
+        { childId: 'aidan', displayName: 'Aidan', avatar: '🐉', weeklyPoints: 0, accuracyPct: 0, activeStreak: 0, allTimeTrophies: 0, rank: 3, liveBadges: [], cheersReceived: 0 },
+        { childId: 'ethan', displayName: 'Ethan', avatar: '🦕', weeklyPoints: 0, accuracyPct: 0, activeStreak: 0, allTimeTrophies: 0, rank: 4, liveBadges: [], cheersReceived: 0 }
+      ],
+      recentCheers: [],
+      lastWeekRecap: null
+    };
+    var localToday = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    state.dailyQuota = {
+      date: localToday,
+      maxTotalPerDay: 2,
+      maxMissedPerDay: 1,
+      todayEpisodesDone: [],
+      missedEpisodesDone: [],
+      totalNewDoneToday: 0,
+      todayRemaining: 1,
+      missedRemaining: 1,
+      totalRemaining: 2
+    };
+    applyThemeAndShowUI(noticeMsg);
+  }
+
+  function applyThemeAndShowUI(offlineNotice) {
+    var theme = (state.player && state.player.theme === 'snakes') ? 'snakes' : 'minecraft';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.title = theme === 'snakes'
+      ? (state.player.displayName + ' 蛇梯棋中文聯賽 3.0')
+      : (state.player.displayName + ' 中文大冒險 3.0 聯賽版');
+
+    // Sort levels date descending -> auto-select newest (index 0)
+    state.levels.sort(function(a, b) {
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+    state.currentLevelIdx = 0;
+
+    document.getElementById('hud-bar').style.display = 'flex';
+    document.getElementById('controls-bar').style.display = 'flex';
+    document.getElementById('hud-avatar').textContent = state.player.avatar || '⭐';
+    document.getElementById('hud-name').textContent = state.player.displayName;
+    document.getElementById('hud-streak').textContent = '🔥 ' + (state.player.activeStreak || 0) + '天';
+
+    // Update tab labels by theme
+    document.getElementById('tab-rec').textContent = theme === 'snakes' ? '🏁 賽道選字' : '⛏️ 礦洞選字';
+    document.getElementById('tab-hw').textContent = theme === 'snakes' ? '✍️ 練字工坊' : '🪵 合成台練字';
+    document.getElementById('tab-story').textContent = theme === 'snakes' ? '📖 故事加油站' : '📖 村莊日記';
+
+    renderLevelSelector();
+    updateLeagueHudPill();
+    resetLevelRuntime();
+    renderStage(offlineNotice);
+  }
+
+  function getEffectiveDailyQuota() {
+    if (state.dailyQuota && typeof state.dailyQuota === 'object') return state.dailyQuota;
+    var localToday = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    return {
+      date: localToday,
+      maxTotalPerDay: 2,
+      maxMissedPerDay: 1,
+      todayEpisodesDone: [],
+      missedEpisodesDone: [],
+      totalNewDoneToday: 0,
+      todayRemaining: 1,
+      missedRemaining: 1,
+      totalRemaining: 2
+    };
+  }
+
+  function getLevelQuotaBlockReason(lvl) {
+    if (!lvl) return null;
+    var doneList = (state.player && Array.isArray(state.player.completedLevels)) ? state.player.completedLevels : [];
+    // Replays of already-completed episodes are always allowed for practice
+    if (doneList.indexOf(lvl.levelId) !== -1) return null;
+    var q = getEffectiveDailyQuota();
+    var todayStr = String(q.date || '');
+    var lvlDate = String(lvl.date || '');
+    var isMissed = Boolean(todayStr && lvlDate && lvlDate < todayStr);
+    if (q.totalRemaining <= 0) {
+      return {
+        code: 'DAILY_LIMIT_REACHED',
+        title: '🌟 今天太棒了！今日 2 關上限已完成',
+        body: '你今天已經完成了最多 2 個新關卡（今日關卡＋補做關卡）。好好休息眼睛，明天再來衝刺聯賽積分！你也可以重溫已完成的關卡練習喔。',
+        canJumpToday: false
+      };
+    }
+    if (isMissed && q.missedRemaining <= 0) {
+      return {
+        code: 'MISSED_LIMIT_REACHED',
+        title: '⏰ 今日補做上限已達（每天最多補做 1 關）',
+        body: '每天最多只能補做 1 個過去錯過的關卡，這樣才能輕鬆堅持、保護眼睛！' + (q.todayRemaining > 0 ? '你還可以挑戰今天的最新關卡喔！' : '明天再繼續補做吧！'),
+        canJumpToday: q.todayRemaining > 0
+      };
+    }
+    if (!isMissed && q.todayRemaining <= 0) {
+      return {
+        code: 'TODAY_LIMIT_REACHED',
+        title: '🌟 今日關卡已完成！',
+        body: '你已經完成今天的最新關卡了！' + (q.missedRemaining > 0 ? '如果想多練習，今天還可以從上方選單補做 1 個過去錯過的關卡。' : '好好休息，明天見！'),
+        canJumpToday: false
+      };
+    }
+    return null;
+  }
+
+  function findTodayPlayableIndex() {
+    var q = getEffectiveDailyQuota();
+    var todayStr = String(q.date || '');
+    var doneList = (state.player && Array.isArray(state.player.completedLevels)) ? state.player.completedLevels : [];
+    for (var i = 0; i < state.levels.length; i++) {
+      var l = state.levels[i];
+      var lDate = String(l.date || '');
+      if (doneList.indexOf(l.levelId) === -1 && (!todayStr || !lDate || lDate >= todayStr)) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  function renderLevelSelector() {
+    var sel = document.getElementById('level-select');
+    sel.innerHTML = '';
+    var doneList = (state.player && Array.isArray(state.player.completedLevels)) ? state.player.completedLevels : [];
+    state.levels.forEach(function(lvl, idx) {
+      var opt = document.createElement('option');
+      opt.value = String(idx);
+      var prefix = idx === 0 ? '★ 最新 ' : '';
+      var doneTag = doneList.indexOf(lvl.levelId) !== -1 ? ' ✓' : '';
+      var placeTag = lvl.isPlacement ? ' [定級挑戰]' : '';
+      var lockTag = (!doneTag && getLevelQuotaBlockReason(lvl)) ? ' 🔒 [今日上限]' : '';
+      opt.textContent = prefix + (lvl.date || '') + ' ' + (lvl.theme || '中文關卡') + placeTag + doneTag + lockTag;
+      sel.appendChild(opt);
+    });
+    sel.value = String(state.currentLevelIdx);
+  }
+
+  function updateLeagueHudPill() {
+    var btn = document.getElementById('btn-open-league');
+    if (!state.league || !Array.isArray(state.league.standings)) {
+      btn.textContent = '🏆 聯賽';
+      return;
+    }
+    var me = state.league.standings.find(function(s) { return s.childId === state.childId; });
+    if (me) {
+      btn.textContent = '🏆 #' + me.rank + ' • ' + me.weeklyPoints + '分';
+    } else {
+      btn.textContent = '🏆 聯賽';
+    }
+  }
+
+  function resetLevelRuntime() {
+    state.recIdx = 0;
+    state.recAnswered = {};
+    state.hwIdx = 0;
+    state.hwDone = {};
+    state.storyPartIdx = 0;
+    state.storyAnswered = {};
+    clearRecTimer();
+    state.retries = 0;
+    state.missedQuestions = {};
+    state.weakChars = [];
+    state.tierStats = { '1': { c: 0, t: 0 }, '2': { c: 0, t: 0 }, '3': { c: 0, t: 0 }, '4': { c: 0, t: 0 } };
+    state.activeTab = 'recognition';
+    updateTabsUI();
+  }
+
+  function currentLevel() {
+    return state.levels[state.currentLevelIdx] || null;
+  }
+
+  function isModuleComplete(mod) {
+    var lvl = currentLevel();
+    if (!lvl) return false;
+    if (mod === 'recognition') {
+      return (lvl.recognition || []).length > 0 && Object.keys(state.recAnswered).length >= lvl.recognition.length;
+    }
+    if (mod === 'handwriting') {
+      return (lvl.handwriting || []).length > 0 && Object.keys(state.hwDone).length >= lvl.handwriting.length;
+    }
+    if (mod === 'story') {
+      var parts = (lvl.story && Array.isArray(lvl.story.parts)) ? lvl.story.parts : [];
+      var totalQ = parts.reduce(function(acc, p) { return acc + (p.questions ? p.questions.length : 0); }, 0);
+      return totalQ > 0 && Object.keys(state.storyAnswered).length >= totalQ;
+    }
+    return false;
+  }
+
+  function updateTabsUI() {
+    ['recognition', 'handwriting', 'story'].forEach(function(tab) {
+      var el = document.querySelector('.tab-btn[data-tab="' + tab + '"]');
+      if (!el) return;
+      el.classList.toggle('active', state.activeTab === tab);
+      el.classList.toggle('done', isModuleComplete(tab));
+    });
+    renderSnakesTrack();
+  }
+
+  function renderSnakesTrack() {
+    var track = document.getElementById('snakes-track');
+    var lvl = currentLevel();
+    if (!track || !lvl) return;
+    var totalSteps = (lvl.recognition || []).length + (lvl.handwriting || []).length +
+      ((lvl.story && lvl.story.parts) ? lvl.story.parts.reduce(function(s, p) { return s + (p.questions || []).length; }, 0) : 0);
+    var doneSteps = Object.keys(state.recAnswered).length + Object.keys(state.hwDone).length + Object.keys(state.storyAnswered).length;
+    var html = '';
+    for (var i = 0; i < totalSteps; i++) {
+      var cls = i < doneSteps ? 'passed' : (i === doneSteps ? 'current' : '');
+      var icon = i === doneSteps ? '🏎️' : (i === totalSteps - 1 ? '🏁' : (i + 1));
+      html += '<div class="track-cell ' + cls + '">' + icon + '</div>';
+    }
+    track.innerHTML = html;
+  }
+
+  // ===== RENDER STAGE =====
+  function renderLockScreen(message) {
+    document.getElementById('hud-bar').style.display = 'none';
+    document.getElementById('controls-bar').style.display = 'none';
+    var stage = document.getElementById('stage');
+    stage.innerHTML =
+      '<div class="lock-screen">' +
+        '<div style="font-size:2.6rem;">🔐</div>' +
+        '<div style="font-size:1.15rem;font-weight:900;">中文大冒險 3.0 聯賽版</div>' +
+        '<div style="color:var(--muted);line-height:1.6;">' + escapeHtml(message) + '</div>' +
+        '<button class="btn" id="btn-lock-settings" type="button">⚙️ 家長雲端設定</button>' +
+      '</div>';
+    var btn = document.getElementById('btn-lock-settings');
+    if (btn) btn.addEventListener('click', openSettingsModal);
+  }
+
+  function renderLoading(message) {
+    var stage = document.getElementById('stage');
+    stage.innerHTML =
+      '<div class="lock-screen">' +
+        '<div style="font-size:2.2rem;">☁️</div>' +
+        '<div style="font-weight:800;">' + escapeHtml(message) + '</div>' +
+      '</div>';
+  }
+
+  function renderStage(offlineNotice) {
+    stopSpeech();
+    updateTabsUI();
+    var stage = document.getElementById('stage');
+    var lvl = currentLevel();
+    if (!lvl) {
+      stage.innerHTML = '<div class="lock-screen">目前沒有可用關卡。</div>';
+      return;
+    }
+
+    var syncBanner = offlineNotice
+      ? '<div class="banner-sync show">' + escapeHtml(offlineNotice) + '</div>'
+      : (!state.online ? '<div class="banner-sync show">離線模式：完成後會在恢復連線時同步到聯賽。</div>' : '');
+
+    var quotaBlock = getLevelQuotaBlockReason(lvl);
+    if (quotaBlock) {
+      stage.innerHTML = syncBanner +
+        '<div class="complete-card" id="quota-lock-card" data-quota-code="' + escapeHtml(quotaBlock.code) + '" style="margin-top:6px;">' +
+          '<div style="font-size:2.4rem;">' + (quotaBlock.code === 'MISSED_LIMIT_REACHED' ? '⏰' : '🌟') + '</div>' +
+          '<div style="font-size:1.15rem;font-weight:900;">' + escapeHtml(quotaBlock.title) + '</div>' +
+          '<div style="font-size:0.94rem;color:var(--muted);line-height:1.6;max-width:460px;">' + escapeHtml(quotaBlock.body) + '</div>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;">' +
+            (quotaBlock.canJumpToday ? '<button class="btn btn-primary" id="btn-jump-today" type="button">🚀 挑戰今日關卡</button>' : '') +
+            '<button class="btn btn-gold" id="btn-quota-league" type="button">🏆 查看每週聯賽</button>' +
+          '</div>' +
+        '</div>';
+      var jumpBtn = document.getElementById('btn-jump-today');
+      if (jumpBtn) {
+        jumpBtn.addEventListener('click', function() {
+          state.currentLevelIdx = findTodayPlayableIndex();
+          document.getElementById('level-select').value = String(state.currentLevelIdx);
+          resetLevelRuntime();
+          renderStage();
+        });
+      }
+      var qlBtn = document.getElementById('btn-quota-league');
+      if (qlBtn) qlBtn.addEventListener('click', openLeagueModal);
+      return;
+    }
+
+    var qInfo = getEffectiveDailyQuota();
+    var todayUsed = (qInfo.todayEpisodesDone || []).length;
+    var missedUsed = (qInfo.missedEpisodesDone || []).length;
+    syncBanner += '<div class="banner-note" id="daily-quota-banner" style="padding:8px 12px;font-size:0.84rem;">📅 <b>今日挑戰額度</b>：已完成 <b>' + (qInfo.totalNewDoneToday || 0) + ' / ' + (qInfo.maxTotalPerDay || 2) + '</b> 關（今日關卡 ' + todayUsed + '/1 • 補做過去關卡 ' + missedUsed + '/1）</div>';
+
+    if (lvl.isPlacement) {
+      syncBanner += '<div class="banner-note" style="border-color:var(--gold);background:rgba(251,191,36,0.14);color:var(--text);">🎯 <b>定級探險挑戰（Placement Quest）</b>：輕鬆答完這關，系統就會自動幫你配對最適合的難度等級，之後跟朋友公平比賽！</div>';
+    }
+    if (state.activeTab === 'recognition') {
+      renderRecognition(stage, lvl, syncBanner);
+    } else if (state.activeTab === 'handwriting') {
+      renderHandwriting(stage, lvl, syncBanner);
+    } else {
+      renderStory(stage, lvl, syncBanner);
+    }
+  }
+
+  // ===== MODULE 1: RECOGNITION =====
+  function renderRecognition(stage, lvl, syncBanner) {
+    var items = lvl.recognition || [];
+    if (!items.length) {
+      stage.innerHTML = syncBanner + '<div class="complete-card">此關卡沒有選字題目。</div>';
+      return;
+    }
+    var allDone = isModuleComplete('recognition');
+    if (state.recIdx >= items.length) state.recIdx = items.length - 1;
+    var q = items[state.recIdx];
+    var doneCount = Object.keys(state.recAnswered).length;
+    var pct = Math.round((doneCount / items.length) * 100);
+    var alreadyCorrect = Boolean(state.recAnswered[state.recIdx]);
+    var blankDisplay = alreadyCorrect ? escapeHtml(q.answer) : '&nbsp;&nbsp;&nbsp;';
+    var formattedSentence = escapeHtml(q.sentence).replace(/［\s*］/g, '<span class="blank-slot">' + blankDisplay + '</span>');
+    var opts = shuffleDeterministic(q.options || [], lvl.levelId + '_rec_' + state.recIdx);
+
+    var html = syncBanner +
+      '<div class="progress-row"><span>選字進度：第 ' + (state.recIdx + 1) + ' / ' + items.length + ' 題</span><span>已完成 ' + doneCount + ' 題</span></div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+      '<div class="sentence-box">' + formattedSentence + '</div>' +
+      '<div class="action-row">' +
+        '<button class="btn" id="btn-speak-rec" type="button">🔊 朗讀題目</button>' +
+        '<button class="btn" id="btn-hint-rec" type="button">💡 提示</button>' +
+        (state.recIdx > 0 ? '<button class="btn" id="btn-prev-rec" type="button">⬅️ 上一題</button>' : '') +
+        (state.recIdx < items.length - 1 ? '<button class="btn" id="btn-next-rec" type="button">下一題 ➡️</button>' : '') +
+      '</div>' +
+      '<div class="hint-box" id="rec-hint">' + escapeHtml(q.socraticHint || q.hint || '') + '</div>' +
+      '<div class="options-grid" id="rec-options">' +
+        opts.map(function(o) {
+          var cls = (alreadyCorrect && o === q.answer) ? 'option-btn correct' : 'option-btn';
+          return '<button class="' + cls + '" data-opt="' + escapeHtml(o) + '" type="button">' + escapeHtml(o) + '</button>';
+        }).join('') +
+      '</div>';
+
+    if (allDone) {
+      html += '<div class="complete-card">' +
+        '<div style="font-weight:900;font-size:1.05rem;">🎉 選字任務完成！</div>' +
+        '<button class="btn btn-primary" id="btn-goto-hw" type="button">前往下一步：練字 ➡️</button>' +
+      '</div>';
+    }
+    stage.innerHTML = html;
+
+    document.getElementById('btn-speak-rec').addEventListener('click', function() { speakChinese(q.sentence); });
+    document.getElementById('btn-hint-rec').addEventListener('click', function() {
+      var hb = document.getElementById('rec-hint');
+      hb.classList.toggle('show');
+    });
+    var prevBtn = document.getElementById('btn-prev-rec');
+    if (prevBtn) prevBtn.addEventListener('click', function() { clearRecTimer(); state.recIdx--; renderStage(); });
+    var nextBtn = document.getElementById('btn-next-rec');
+    if (nextBtn) nextBtn.addEventListener('click', function() { clearRecTimer(); state.recIdx++; renderStage(); });
+    var gotoHw = document.getElementById('btn-goto-hw');
+    if (gotoHw) gotoHw.addEventListener('click', function() { clearRecTimer(); state.activeTab = 'handwriting'; renderStage(); });
+
+    var optBtns = stage.querySelectorAll('#rec-options .option-btn');
+    optBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (state.busy || state.recAnswered[state.recIdx]) return;
+        var chosen = btn.getAttribute('data-opt');
+        var tierKey = String(q.difficultyTier || lvl.difficultyTier || 2);
+        if (!state.tierStats[tierKey]) state.tierStats[tierKey] = { c: 0, t: 0 };
+
+        if (chosen === q.answer) {
+          btn.classList.add('correct');
+          state.recAnswered[state.recIdx] = true;
+          state.tierStats[tierKey].c += 1;
+          state.tierStats[tierKey].t += 1;
+          showToast('答對了！✨ ' + q.answer);
+          speakChinese(q.answer);
+          updateTabsUI();
+          state.busy = true;
+          clearTimeout(recAdvanceTimer);
+          recAdvanceTimer = setTimeout(function() {
+            recAdvanceTimer = null;
+            state.busy = false;
+            if (state.activeTab !== 'recognition') return;
+            if (state.recIdx < items.length - 1 && !state.recAnswered[state.recIdx + 1]) {
+              state.recIdx++;
+            }
+            renderStage();
+          }, 520);
+        } else {
+          btn.classList.add('wrong');
+          state.retries += 1;
+          state.missedQuestions['rec_' + state.recIdx] = true;
+          state.tierStats[tierKey].t += 1;
+          if (state.weakChars.indexOf(q.answer) === -1) state.weakChars.push(q.answer);
+          document.getElementById('rec-hint').classList.add('show');
+          showToast('再想想看，看看提示喔！💡');
+        }
+      });
+    });
+  }
+
+  // ===== MODULE 2: HANDWRITING (OFFLINE-SAFE CANVAS) =====
+  function renderHandwriting(stage, lvl, syncBanner) {
+    var items = lvl.handwriting || [];
+    if (!items.length) {
+      stage.innerHTML = syncBanner + '<div class="complete-card">此關卡沒有練字題目。</div>';
+      return;
+    }
+    if (state.hwIdx >= items.length) state.hwIdx = items.length - 1;
+    var item = items[state.hwIdx];
+    var doneCount = Object.keys(state.hwDone).length;
+    var pct = Math.round((doneCount / items.length) * 100);
+    state.strokeCount = 0;
+
+    var html = syncBanner +
+      '<div class="progress-row"><span>練字進度：第 ' + (state.hwIdx + 1) + ' / ' + items.length + ' 字</span><span>已完成 ' + doneCount + ' 字</span></div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+      '<div class="hw-layout">' +
+        '<div class="hw-canvas-wrap">' +
+          '<div class="hw-grid"></div>' +
+          '<div class="hw-guide-char" id="hw-guide" style="opacity:' + (state.showGuide ? '1' : '0') + ';">' + escapeHtml(item.char) + '</div>' +
+          '<canvas id="hw-canvas"></canvas>' +
+        '</div>' +
+        '<div class="hw-info">' +
+          '<div class="hw-char-title"><span>' + escapeHtml(item.char) + '</span><span class="hw-pinyin">' + escapeHtml(item.pinyin || '') + '</span></div>' +
+          '<div class="hw-meta">部首：' + escapeHtml(item.radical || '—') + ' • 筆畫：' + escapeHtml(item.strokes || '—') + ' 畫</div>' +
+          '<div class="hw-words">' + (item.words || []).map(function(w) { return '<span class="word-tag">' + escapeHtml(w) + '</span>'; }).join('') + '</div>' +
+          '<div class="action-row" style="margin-top:6px;">' +
+            '<button class="btn" id="btn-hw-speak" type="button">🔊 讀音</button>' +
+            '<button class="btn" id="btn-hw-guide" type="button">' + (state.showGuide ? '🙈 隱藏描紅' : '👁️ 顯示描紅') + '</button>' +
+            '<button class="btn" id="btn-hw-clear" type="button">🧹 重寫</button>' +
+          '</div>' +
+          '<div class="action-row">' +
+            (state.hwIdx > 0 ? '<button class="btn" id="btn-hw-prev" type="button">⬅️ 上一字</button>' : '') +
+            '<button class="btn btn-primary" id="btn-hw-complete" type="button">' + (state.hwDone[state.hwIdx] ? '✓ 已練完（下一字）' : '✓ 完成這個字！') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    if (isModuleComplete('handwriting')) {
+      html += '<div class="complete-card">' +
+        '<div style="font-weight:900;font-size:1.05rem;">✍️ 所有生字都練習完畢！</div>' +
+        '<button class="btn btn-primary" id="btn-goto-story" type="button">前往最後一關：故事閱讀 ➡️</button>' +
+      '</div>';
+    }
+    stage.innerHTML = html;
+
+    setupHandwritingCanvas();
+    document.getElementById('btn-hw-speak').addEventListener('click', function() {
+      speakChinese(item.char + '。' + (item.words || []).slice(0, 2).join('，'));
+    });
+    document.getElementById('btn-hw-guide').addEventListener('click', function() {
+      state.showGuide = !state.showGuide;
+      document.getElementById('hw-guide').style.opacity = state.showGuide ? '1' : '0';
+      document.getElementById('btn-hw-guide').textContent = state.showGuide ? '🙈 隱藏描紅' : '👁️ 顯示描紅';
+    });
+    document.getElementById('btn-hw-clear').addEventListener('click', function() {
+      var canvas = document.getElementById('hw-canvas');
+      if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      state.strokeCount = 0;
+    });
+    var prevHw = document.getElementById('btn-hw-prev');
+    if (prevHw) prevHw.addEventListener('click', function() { state.hwIdx--; renderStage(); });
+    document.getElementById('btn-hw-complete').addEventListener('click', function() {
+      if (!state.hwDone[state.hwIdx] && state.strokeCount < 1) {
+        showToast('先在格子裡寫一寫「' + item.char + '」再按完成喔！✍️');
+        return;
+      }
+      state.hwDone[state.hwIdx] = true;
+      showToast('「' + item.char + '」寫得很棒！✨');
+      if (state.hwIdx < items.length - 1) state.hwIdx++;
+      renderStage();
+    });
+    var gotoStory = document.getElementById('btn-goto-story');
+    if (gotoStory) gotoStory.addEventListener('click', function() { state.activeTab = 'story'; renderStage(); });
+  }
+
+  function setupHandwritingCanvas() {
+    var canvas = document.getElementById('hw-canvas');
+    if (!canvas) return;
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(200, Math.round(rect.width * dpr));
+    canvas.height = Math.max(200, Math.round(rect.height * dpr));
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#1e293b';
+
+    var drawing = false;
+    function getPos(e) {
+      var r = canvas.getBoundingClientRect();
+      var touch = e.touches ? e.touches[0] : e;
+      return { x: touch.clientX - r.left, y: touch.clientY - r.top };
+    }
+    function start(e) {
+      e.preventDefault();
+      drawing = true;
+      state.strokeCount += 1;
+      var p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }
+    function move(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      var p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+    function end(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      drawing = false;
+      ctx.closePath();
+    }
+    canvas.addEventListener('pointerdown', start);
+    canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('pointerleave', end);
+  }
+
+  // ===== MODULE 3: TWO-PART STORY & IDIOM CHALLENGE =====
+  function renderStory(stage, lvl, syncBanner) {
+    var story = lvl.story || {};
+    var parts = Array.isArray(story.parts) && story.parts.length
+      ? story.parts
+      : [{ content: story.content || '', questions: story.questions || [] }];
+    if (state.storyPartIdx >= parts.length) state.storyPartIdx = parts.length - 1;
+    var part = parts[state.storyPartIdx];
+    var qs = part.questions || [];
+
+    var partAllDone = qs.every(function(_, qi) {
+      return Boolean(state.storyAnswered[state.storyPartIdx + '_' + qi]);
+    });
+    var allModulesDone = isModuleComplete('recognition') && isModuleComplete('handwriting') && isModuleComplete('story');
+
+    var html = syncBanner +
+      '<div class="progress-row"><span>📖 ' + escapeHtml(story.title || lvl.theme) + '</span><span>第 ' + (state.storyPartIdx + 1) + ' / ' + parts.length + ' 段</span></div>' +
+      '<div class="story-card">' + escapeHtml(part.content || '') + '</div>' +
+      '<div class="action-row">' +
+        '<button class="btn" id="btn-speak-story" type="button">🔊 朗讀這段故事</button>' +
+        (state.storyPartIdx > 0 ? '<button class="btn" id="btn-story-prev" type="button">⬅️ 回第一段</button>' : '') +
+      '</div>';
+
+    qs.forEach(function(q, qi) {
+      var qKey = state.storyPartIdx + '_' + qi;
+      var answered = Boolean(state.storyAnswered[qKey]);
+      var opts = shuffleDeterministic(q.options || [], lvl.levelId + '_st_' + qKey);
+      html += '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">' +
+        (q.isIdiom ? '<div><span class="idiom-badge">🏮 成語小挑戰：' + escapeHtml(q.idiom || '') + '</span></div>' : '') +
+        '<div style="font-weight:800;font-size:1rem;line-height:1.5;">' + (qi + 1) + '. ' + escapeHtml(q.question) + '</div>' +
+        '<div class="story-options">' +
+          opts.map(function(o) {
+            var cls = (answered && o === q.answer) ? 'option-btn correct' : 'option-btn';
+            return '<button class="' + cls + '" data-qkey="' + qKey + '" data-qi="' + qi + '" data-opt="' + escapeHtml(o) + '" type="button">' + escapeHtml(o) + '</button>';
+          }).join('') +
+        '</div>' +
+        (answered && q.isIdiom && q.idiomMeaning ? '<div class="hint-box show">🏮 <strong>' + escapeHtml(q.idiom) + '</strong>：' + escapeHtml(q.idiomMeaning) + '</div>' : '') +
+      '</div>';
+    });
+
+    if (partAllDone && state.storyPartIdx < parts.length - 1) {
+      html += '<button class="btn btn-primary" id="btn-story-next-part" type="button">繼續閱讀第二段 ➡️</button>';
+    }
+
+    if (isModuleComplete('story')) {
+      var alreadySubmitted = Boolean(state.submittedLevelsSession[lvl.levelId]);
+      html += '<div class="complete-card" id="submit-card">' +
+        '<div style="font-size:1.15rem;font-weight:900;">' + (allModulesDone ? '🎉 整套關卡都完成了！' : '📖 故事閱讀已完成！') + '</div>' +
+        (!allModulesDone ? '<div style="font-size:0.88rem;color:var(--muted);">完成「選字」和「練字」後，就能提交成績贏取每週聯賽積分！</div>' : '') +
+        '<button class="btn btn-gold" id="btn-submit-level" type="button" ' + ((!allModulesDone || alreadySubmitted) ? 'disabled' : '') + '>' +
+          (alreadySubmitted ? '✓ 本關成績已同步至聯賽' : '🏆 提交成績到每週聯賽！') +
+        '</button>' +
+        '<div id="submit-result-box" style="font-size:0.92rem;line-height:1.6;">' + (state.lastSubmitResult[lvl.levelId] || '') + '</div>' +
+        (alreadySubmitted ? (function() {
+          var dq = getEffectiveDailyQuota();
+          var canGen = (dq.todayRemaining > 0 && dq.totalRemaining > 0);
+          return '<button class="btn btn-primary" id="btn-gen-next" type="button" ' + (canGen ? '' : 'disabled') + '>' +
+            (canGen ? '✨ 挑戰下一關（AI 自動定級出題）' : '🌙 今日關卡已完成，明天再解鎖新關卡！') +
+          '</button>';
+        })() : '') +
+      '</div>';
+    }
+
+    stage.innerHTML = html;
+
+    document.getElementById('btn-speak-story').addEventListener('click', function() { speakChinese(part.content); });
+    var prevP = document.getElementById('btn-story-prev');
+    if (prevP) prevP.addEventListener('click', function() { state.storyPartIdx--; renderStage(); });
+    var nextP = document.getElementById('btn-story-next-part');
+    if (nextP) nextP.addEventListener('click', function() { state.storyPartIdx++; renderStage(); });
+
+    stage.querySelectorAll('.story-options .option-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var qKey = btn.getAttribute('data-qkey');
+        var qi = Number(btn.getAttribute('data-qi'));
+        if (state.storyAnswered[qKey]) return;
+        var q = qs[qi];
+        var chosen = btn.getAttribute('data-opt');
+        var tierKey = String(q.difficultyTier || lvl.difficultyTier || 2);
+        if (!state.tierStats[tierKey]) state.tierStats[tierKey] = { c: 0, t: 0 };
+
+        if (chosen === q.answer) {
+          btn.classList.add('correct');
+          state.storyAnswered[qKey] = true;
+          state.tierStats[tierKey].c += 1;
+          state.tierStats[tierKey].t += 1;
+          showToast('答對了！🌟');
+          renderStage();
+        } else {
+          btn.classList.add('wrong');
+          state.retries += 1;
+          state.missedQuestions['st_' + qKey] = true;
+          state.tierStats[tierKey].t += 1;
+          showToast('再細讀一下故事喔！📖');
+        }
+      });
+    });
+
+    var submitBtn = document.getElementById('btn-submit-level');
+    if (submitBtn) submitBtn.addEventListener('click', submitCurrentLevel);
+    var genBtn = document.getElementById('btn-gen-next');
+    if (genBtn) genBtn.addEventListener('click', requestNextCalibratedLevel);
+  }
+
+  // ===== SUBMIT LEVEL TO CLOUD LEAGUE =====
+  async function submitCurrentLevel() {
+    if (state.busy) return;
+    var lvl = currentLevel();
+    if (!lvl) return;
+
+    var recTotal = (lvl.recognition || []).length;
+    var storyTotal = (lvl.story && lvl.story.parts)
+      ? lvl.story.parts.reduce(function(s, p) { return s + (p.questions || []).length; }, 0) : 0;
+    var totalQuestions = recTotal + storyTotal;
+    // Exact first-try accuracy based on unique questions missed (FE-04)
+    var missedCount = Object.keys(state.missedQuestions || {}).length;
+    var correctFirstTry = Math.max(0, totalQuestions - missedCount);
+
+    var tierBreakdown = {};
+    Object.keys(state.tierStats).forEach(function(k) {
+      if (state.tierStats[k].t > 0) {
+        tierBreakdown[k] = { correct: state.tierStats[k].c, total: state.tierStats[k].t };
+      }
+    });
+
+    var payload = {
+      action: 'submit_level',
+      child: state.childId,
+      t: state.token,
+      levelId: lvl.levelId,
+      levelDate: lvl.date,
+      theme: lvl.theme,
+      correctCount: correctFirstTry,
+      totalCount: totalQuestions,
+      retries: state.retries,
+      isPlacement: Boolean(lvl.isPlacement),
+      weakChars: state.weakChars,
+      tierBreakdown: tierBreakdown
+    };
+
+    state.busy = true;
+    var btn = document.getElementById('btn-submit-level');
+    if (btn) { btn.disabled = true; btn.textContent = '☁️ 正在同步分數至聯賽…'; }
+
+    try {
+      if (!state.apiUrl) throw new Error('OFFLINE');
+      var res = await apiPost(payload);
+      if (res && !res.ok && (res.code === 'DAILY_LIMIT_REACHED' || res.code === 'MISSED_LIMIT_REACHED' || res.code === 'TODAY_LIMIT_REACHED')) {
+        if (res.dailyQuota) state.dailyQuota = res.dailyQuota;
+        state.busy = false;
+        renderLevelSelector();
+        showToast(res.error || '今天已達 2 關上限，明天再挑戰！🌟');
+        renderStage();
+        return;
+      }
+      if (!res || !res.ok) throw new Error((res && res.error) || 'Sync failed');
+
+      state.submittedLevelsSession[lvl.levelId] = true;
+      state.player.activeStreak = res.newStreak;
+      state.player.completedLevels = res.completedLevels || state.player.completedLevels;
+      state.player.calibrationLevel = res.calibrationLevel || state.player.calibrationLevel;
+      state.league = res.league || state.league;
+      if (res.dailyQuota) state.dailyQuota = res.dailyQuota;
+
+      document.getElementById('hud-streak').textContent = '🔥 ' + state.player.activeStreak + '天';
+      updateLeagueHudPill();
+      renderLevelSelector();
+
+      var resultHtml =
+        '<div style="font-size:1.15rem;font-weight:900;color:var(--gold);">+' + res.pointsAwarded + ' 聯賽積分！</div>' +
+        '<div>' + escapeHtml(res.pointsNote || '') + '</div>' +
+        (res.placementTierResult ? '<div style="color:var(--accent);font-weight:800;">🎯 定級完成！系統已為你配對：' + escapeHtml(res.placementTierResult) + '</div>' : '');
+      state.lastSubmitResult[lvl.levelId] = resultHtml;
+      var resBox = document.getElementById('submit-result-box');
+      if (resBox) resBox.innerHTML = resultHtml;
+      showToast('已同步！獲得 +' + res.pointsAwarded + ' 分 🏆');
+      state.busy = false;
+      renderStage();
+    } catch (e) {
+      state.busy = false;
+      enqueueOfflineSubmission(payload);
+      state.submittedLevelsSession[lvl.levelId] = true;
+      showToast('已暫存離線成績，恢復連線後將自動同步！☁️');
+      renderStage();
+    }
+  }
+
+  async function requestNextCalibratedLevel() {
+    if (state.busy || !state.apiUrl) {
+      if (!state.apiUrl) showToast('請先在 ⚙️ 連線雲端後即可自動生成新關卡！');
+      return;
+    }
+    state.busy = true;
+    var btn = document.getElementById('btn-gen-next');
+    if (btn) { btn.disabled = true; btn.textContent = '✨ AI 老師正在為你度身訂做下一關…'; }
+    try {
+      var res = await apiPost({
+        action: 'request_next_level',
+        child: state.childId,
+        t: state.token
+      });
+      if (res && !res.ok && res.code === 'DAILY_LIMIT_REACHED') {
+        if (res.dailyQuota) state.dailyQuota = res.dailyQuota;
+        showToast(res.error || '今日關卡已完成，明天再解鎖新關卡！🌙');
+        return;
+      }
+      if (!res || !res.ok) throw new Error((res && res.error) || 'Failed');
+      if (res.dailyQuota) state.dailyQuota = res.dailyQuota;
+      if (Array.isArray(res.levels) && res.levels.length) {
+        state.levels = res.levels;
+        state.currentLevelIdx = 0;
+        renderLevelSelector();
+        resetLevelRuntime();
+        showToast(res.generated ? '🎉 全新專屬關卡已準備好！' : '載入最新關卡！');
+      }
+    } catch (e) {
+      showToast('暫時無法生成新關卡，請稍後再試。');
+    } finally {
+      state.busy = false;
+      renderStage();
+    }
+  }
+
+  // ===== LEAGUE MODAL & 1-TAP CHEERS =====
+  function openLeagueModal() {
+    renderLeagueModalContent();
+    document.getElementById('league-modal').classList.add('open');
+    if (state.apiUrl && state.childId && state.token) {
+      apiGet({ action: 'league', child: state.childId, t: state.token })
+        .then(function(res) {
+          if (res && res.ok && res.league) {
+            state.league = res.league;
+            updateLeagueHudPill();
+            renderLeagueModalContent();
+          }
+        }).catch(function() {});
+    }
+  }
+
+  function renderLeagueModalContent() {
+    var listEl = document.getElementById('league-list');
+    var feedEl = document.getElementById('cheers-feed');
+    var wkEl = document.getElementById('league-week-label');
+    if (!state.league || !Array.isArray(state.league.standings)) {
+      listEl.innerHTML = '<div style="color:var(--muted);">暫無排行榜資料。</div>';
+      return;
+    }
+    wkEl.textContent = '本週：' + state.league.weekId + ' • 逢星期一重置 • 跨級公平計分';
+    var medals = ['🥇', '🥈', '🥉', '4️⃣'];
+
+    listEl.innerHTML = state.league.standings.map(function(s, i) {
+      var isMe = s.childId === state.childId;
+      var badgesHtml = (s.liveBadges || []).map(function(b) {
+        return '<span class="badge-mini">' + escapeHtml(b) + '</span>';
+      }).join('');
+      var cheerBtn = !isMe
+        ? '<button class="cheer-btn" data-cheer="' + escapeHtml(s.childId) + '" type="button">🎉 加油 (' + (s.cheersReceived || 0) + ')</button>'
+        : '<span class="badge-mini">🎉 收到 ' + (s.cheersReceived || 0) + ' 個加油</span>';
+
+      return '<div class="league-row ' + (isMe ? 'me' : '') + '">' +
+        '<div class="league-rank">' + (medals[i] || (i + 1)) + '</div>' +
+        '<div class="league-info">' +
+          '<div class="league-name">' + escapeHtml(s.avatar) + ' ' + escapeHtml(s.displayName) + (isMe ? ' (你)' : '') + ' ' + badgesHtml + '</div>' +
+          '<div class="league-sub">準確率 ' + s.accuracyPct + '% • 🔥 ' + s.activeStreak + '天 • 🏆 歷屆冠軍 ' + s.allTimeTrophies + '次</div>' +
+          '<div style="margin-top:6px;">' + cheerBtn + '</div>' +
+        '</div>' +
+        '<div class="league-pts">' + s.weeklyPoints + ' 分</div>' +
+      '</div>';
+    }).join('');
+
+    listEl.querySelectorAll('.cheer-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { sendCheer(btn.getAttribute('data-cheer'), btn); });
+    });
+
+    var cheers = state.league.recentCheers || [];
+    if (cheers.length) {
+      feedEl.innerHTML = '<strong>最新加油動態：</strong><br>' + cheers.slice(0, 4).map(function(c) {
+        return escapeHtml(c.from) + ' 給 ' + escapeHtml(c.to) + ' 送出了 ' + escapeHtml(c.emoji);
+      }).join(' • ');
+    } else {
+      feedEl.innerHTML = '點一下「🎉 加油」幫好朋友打氣吧！';
+    }
+  }
+
+  async function sendCheer(targetChildId, btnEl) {
+    if (!state.apiUrl) {
+      showToast('離線模式無法傳送加油喔！');
+      return;
+    }
+    btnEl.disabled = true;
+    try {
+      var res = await apiPost({
+        action: 'send_cheer',
+        child: state.childId,
+        t: state.token,
+        toChild: targetChildId,
+        emoji: '🎉'
+      });
+      if (res && res.ok) {
+        state.league = res.league;
+        renderLeagueModalContent();
+        showToast('已送出加油打氣！🎉');
+      } else {
+        showToast((res && res.error) || '今天已經加油過囉！');
+        btnEl.disabled = false;
+      }
+    } catch (e) {
+      showToast('網路忙碌，請稍後再試。');
+      btnEl.disabled = false;
+    }
+  }
+
+  function maybeShowMondayRecap() {
+    if (!state.league || !state.league.lastWeekRecap) return;
+    var recap = state.league.lastWeekRecap;
+    var seenKey = 'cg3_seen_recap_' + state.childId + '_' + recap.weekId;
+    try {
+      if (localStorage.getItem(seenKey)) return;
+      localStorage.setItem(seenKey, '1');
+    } catch (e) {}
+    var body = document.getElementById('recap-body');
+    body.innerHTML = '<div style="font-size:0.86rem;color:var(--muted);">上週 (' + escapeHtml(recap.weekId) + ') 榮譽榜：</div>' +
+      recap.winners.map(function(w) {
+        return '<div class="league-row"><div class="league-name">' + escapeHtml(w.avatar) + ' ' + escapeHtml(w.displayName) + '</div><div>' +
+          w.awards.map(function(a) { return '<span class="badge-mini">' + escapeHtml(a) + '</span>'; }).join(' ') +
+        '</div></div>';
+      }).join('');
+    document.getElementById('recap-modal').classList.add('open');
+  }
+
+  // ===== SETTINGS MODAL =====
+  function openSettingsModal() {
+    document.getElementById('input-api-url').value = state.apiUrl || '';
+    document.getElementById('settings-status').textContent = '';
+    document.getElementById('settings-modal').classList.add('open');
+  }
+
+  function bindStaticEvents() {
+    document.getElementById('level-select').addEventListener('change', function(e) {
+      state.currentLevelIdx = Number(e.target.value) || 0;
+      resetLevelRuntime();
+      renderStage();
+    });
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        clearRecTimer();
+        stopSpeech();
+        state.activeTab = btn.getAttribute('data-tab');
+        renderStage();
+      });
+    });
+    document.getElementById('btn-open-league').addEventListener('click', openLeagueModal);
+    document.getElementById('btn-close-league').addEventListener('click', function() {
+      document.getElementById('league-modal').classList.remove('open');
+    });
+    document.getElementById('btn-sync').addEventListener('click', function() {
+      if (state.apiUrl) {
+        showToast('正在從雲端重新同步… ☁️');
+        bootstrapFromCloud();
+      } else {
+        openSettingsModal();
+      }
+    });
+    document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
+    document.getElementById('btn-close-settings').addEventListener('click', function() {
+      document.getElementById('settings-modal').classList.remove('open');
+    });
+    document.getElementById('btn-close-recap').addEventListener('click', function() {
+      document.getElementById('recap-modal').classList.remove('open');
+    });
+    document.getElementById('btn-recap-ok').addEventListener('click', function() {
+      document.getElementById('recap-modal').classList.remove('open');
+    });
+
+    document.getElementById('btn-test-api').addEventListener('click', async function() {
+      var u = document.getElementById('input-api-url').value.trim();
+      var st = document.getElementById('settings-status');
+      if (!u) { st.textContent = '請先貼上網址。'; return; }
+      st.textContent = '測試連線中…';
+      var prev = state.apiUrl;
+      state.apiUrl = u;
+      try {
+        var r = await apiGet({ action: 'health' });
+        st.textContent = (r && r.ok) ? ('✅ 連線成功！模型：' + r.model + ' (v' + r.version + ')') : '❌ 無法驗證伺服器回應。';
+      } catch (e) {
+        st.textContent = '❌ 連線失敗，請檢查網址與部署權限。';
+      }
+      state.apiUrl = prev;
+    });
+
+    document.getElementById('btn-save-api').addEventListener('click', function() {
+      var u = document.getElementById('input-api-url').value.trim();
+      state.apiUrl = u;
+      try { localStorage.setItem(STORAGE_API_KEY, u); } catch (e) {}
+      document.getElementById('settings-modal').classList.remove('open');
+      if (u && state.childId && state.token) bootstrapFromCloud();
+      else showToast('已儲存設定');
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
