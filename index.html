@@ -197,7 +197,85 @@ body {
   font-weight: 900;
 }
 
-/* ===== SNAKES & LADDERS TRACK (Ollie theme) ===== */
+/* ===== MINECRAFT VISUAL ACCENTS (Milo, Aidan, Ethan) ===== */
+[data-theme="minecraft"] .hud {
+  border-top: 5px solid #4ade80;
+  box-shadow: inset -3px -3px 0 rgba(0,0,0,0.35), inset 3px 3px 0 rgba(255,255,255,0.08), var(--shadow);
+}
+[data-theme="minecraft"] .btn-primary,
+[data-theme="minecraft"] .tab-btn.active {
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.22);
+}
+.minecraft-bar {
+  display: none;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  gap: 6px;
+  align-items: center;
+  overflow-x: auto;
+  flex-shrink: 0;
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.06);
+}
+[data-theme="minecraft"] .minecraft-bar {
+  display: flex;
+}
+.mc-block {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  border: 2px solid #2e4a38;
+  background: #132018;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #6ee7b7;
+  flex-shrink: 0;
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,0.35), inset 2px 2px 0 rgba(255,255,255,0.08);
+}
+.mc-block.mined {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #34d399;
+  color: #042f2e;
+}
+.mc-block.current {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  border-color: #7dd3fc;
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+/* ===== MANDARIN TTS LIVE WORD HIGHLIGHT ===== */
+.tts-tok {
+  display: inline;
+  border-radius: 5px;
+  padding: 0 1px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.tts-tok.tts-active {
+  background-color: #facc15 !important;
+  color: #0f172a !important;
+  font-weight: 900;
+  padding: 1px 3px;
+  box-shadow: 0 0 0 2px #f59e0b;
+  border-radius: 5px;
+}
+.word-tag.tts-active {
+  background-color: #fbbf24 !important;
+  color: #1e293b !important;
+  border-color: #d97706 !important;
+  transform: scale(1.06);
+}
+.btn.speaking {
+  background: #fbbf24 !important;
+  color: #1e293b !important;
+  border-color: #d97706 !important;
+}
+
+/* ===== SNAKES & LADDERS TRACK (Ollie theme ONLY) ===== */
 .snakes-track {
   display: none;
   background: var(--panel);
@@ -371,6 +449,23 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+.story-opt-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.story-opt-row .option-btn {
+  flex: 1;
+  min-width: 0;
+}
+.btn-speak-so {
+  flex-shrink: 0;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
 }
 .story-options .option-btn {
   text-align: left;
@@ -677,7 +772,7 @@ body {
     <div class="hud-group">
       <div class="player-chip">
         <span class="player-avatar" id="hud-avatar">⛏️</span>
-        <span id="hud-name">Milo</span>
+        <span id="hud-name">Milo</span><span id="hud-ver" style="font-size:0.68rem;opacity:0.65;font-weight:700;">v3.2</span>
       </div>
       <span class="pill pill-streak" id="hud-streak" title="連勝天數">🔥 0天</span>
     </div>
@@ -698,8 +793,11 @@ body {
     </div>
   </div>
 
-  <!-- OLLIE SNAKES & LADDERS VISUAL TRACK -->
-  <div class="snakes-track" id="snakes-track" aria-label="賽道進度"></div>
+  <!-- MINECRAFT BLOCK QUEST BAR (Milo, Aidan, Ethan) -->
+  <div class="minecraft-bar" id="minecraft-bar" aria-label="礦洞挖礦進度"></div>
+
+  <!-- OLLIE SNAKES & LADDERS VISUAL TRACK (Ollie ONLY) -->
+  <div class="snakes-track" id="snakes-track" aria-label="蛇梯棋進度"></div>
 
   <!-- MAIN STAGE -->
   <main class="stage" id="stage"></main>
@@ -736,7 +834,7 @@ body {
 <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">⚙️ 雲端連線設定</div>
+      <div class="modal-title">⚙️ 雲端連線設定 <span style="font-size:0.75rem;color:var(--muted);font-weight:700;">v3.2</span></div>
       <button class="icon-btn" id="btn-close-settings" type="button">✕</button>
     </div>
     <div style="font-size:0.86rem;color:var(--muted);line-height:1.5;">
@@ -823,26 +921,366 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
       .replace(/'/g, '&#39;');
   }
 
-  // ===== SAFE SPEECH SYNTHESIS (ANTI-OVERLAP) =====
-  function stopSpeech() {
+  // ===== MANDARIN SPEECH SYNTHESIS (LIVE HIGHLIGHT + iOS-SAFE PAUSE/RESUME) =====
+  var ttsState = {
+    utterance: null,
+    fallbackTimer: null,
+    boundaryWatchdog: null,
+    activeBtn: null,
+    activePauseBtn: null,
+    activeContainer: null,
+    boundaryWorked: false,
+    cachedVoices: [],
+    paused: false,
+    speaking: false,
+    fullText: '',
+    baseOffset: 0,
+    currentCharIndex: 0,
+    rate: 0.85,
+    queue: []
+  };
+
+  function refreshMandarinVoices() {
     try {
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function') {
+        var list = window.speechSynthesis.getVoices() || [];
+        if (list.length) ttsState.cachedVoices = list;
+      }
+    } catch (e) {}
+  }
+  refreshMandarinVoices();
+  try {
+    if (window.speechSynthesis && 'onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = refreshMandarinVoices;
+    }
+  } catch (e) {}
+
+  function pickMandarinVoice() {
+    refreshMandarinVoices();
+    var voices = ttsState.cachedVoices || [];
+    if (!voices.length) return null;
+    function isCantonese(v) {
+      var lang = String(v.lang || '').toLowerCase();
+      var name = String(v.name || '').toLowerCase();
+      return lang.indexOf('hk') !== -1 || lang.indexOf('yue') !== -1 ||
+        name.indexOf('cantonese') !== -1 || name.indexOf('hong kong') !== -1 ||
+        name.indexOf('sinji') !== -1 || name.indexOf('sin-ji') !== -1 ||
+        name.indexOf('粵') !== -1;
+    }
+    var mandarin = voices.filter(function(v) {
+      var lang = String(v.lang || '').toLowerCase();
+      return lang.indexOf('zh') === 0 && !isCantonese(v);
+    });
+    if (!mandarin.length) return null;
+    var localMandarin = mandarin.filter(function(v) { return v.localService !== false; });
+    var pool = localMandarin.length ? localMandarin : mandarin;
+    var tw = pool.find(function(v) { return /zh[-_]tw/i.test(v.lang); });
+    if (tw) return tw;
+    var cn = pool.find(function(v) { return /zh[-_]cn/i.test(v.lang); });
+    if (cn) return cn;
+    return pool[0];
+  }
+
+  function clearTtsTimers() {
+    if (ttsState.fallbackTimer) {
+      clearTimeout(ttsState.fallbackTimer);
+      ttsState.fallbackTimer = null;
+    }
+    if (ttsState.boundaryWatchdog) {
+      clearTimeout(ttsState.boundaryWatchdog);
+      ttsState.boundaryWatchdog = null;
+    }
+  }
+
+  function updatePauseBtnUI(pauseBtn, mode) {
+    if (!pauseBtn) return;
+    if (mode === 'hidden') {
+      pauseBtn.style.display = 'none';
+      pauseBtn.textContent = '⏸ 暫停';
+      pauseBtn.classList.remove('speaking');
+    } else if (mode === 'paused') {
+      pauseBtn.style.display = 'inline-flex';
+      pauseBtn.textContent = '▶️ 繼續朗讀';
+      pauseBtn.classList.add('speaking');
+    } else {
+      pauseBtn.style.display = 'inline-flex';
+      pauseBtn.textContent = '⏸ 暫停';
+      pauseBtn.classList.remove('speaking');
+    }
+  }
+
+  function clearTtsHighlight(keepPausedState) {
+    clearTtsTimers();
+    if (!keepPausedState) {
+      if (ttsState.activeContainer) {
+        ttsState.activeContainer.querySelectorAll('.tts-active').forEach(function(el) {
+          el.classList.remove('tts-active');
+        });
+        ttsState.activeContainer = null;
+      }
+      if (ttsState.activeBtn) {
+        ttsState.activeBtn.classList.remove('speaking');
+        var orig = ttsState.activeBtn.getAttribute('data-orig-label');
+        if (orig) ttsState.activeBtn.textContent = orig;
+        ttsState.activeBtn = null;
+      }
+      if (ttsState.activePauseBtn) {
+        updatePauseBtnUI(ttsState.activePauseBtn, 'hidden');
+        ttsState.activePauseBtn = null;
+      }
+      ttsState.paused = false;
+      ttsState.speaking = false;
+      ttsState.fullText = '';
+      ttsState.baseOffset = 0;
+      ttsState.currentCharIndex = 0;
+      ttsState.queue = [];
+    }
+  }
+
+  function stopSpeech() {
+    clearTtsHighlight(false);
+    ttsState.utterance = null;
+    window.__activeUtterance = null;
+    try {
+      if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+        window.speechSynthesis.cancel();
+      }
     } catch (e) {}
   }
 
-  function speakChinese(text) {
-    stopSpeech();
-    if (!text || !window.speechSynthesis) return;
+  function buildTtsTokenizedHtml(rawText, blankReplacementHtml, blankSpokenText) {
+    var str = String(rawText || '');
+    var parts = str.split(/(［\s*］)/g);
+    var htmlOut = '';
+    var spokenOut = '';
+    parts.forEach(function(seg) {
+      if (!seg) return;
+      if (/^［\s*］$/.test(seg)) {
+        var sp = blankSpokenText || '什麼';
+        var st = spokenOut.length;
+        spokenOut += sp;
+        var en = spokenOut.length;
+        htmlOut += '<span class="blank-slot tts-tok" data-tts-start="' + st + '" data-tts-end="' + en + '">' + blankReplacementHtml + '</span>';
+        return;
+      }
+      var tokens = seg.match(/[A-Za-z0-9]+|\s+|./gu) || [];
+      tokens.forEach(function(tok) {
+        var st = spokenOut.length;
+        spokenOut += tok;
+        var en = spokenOut.length;
+        if (/^\s+$/.test(tok) || /^[，。！？、；：「」『』（）(),.!?;:"'\-—…]+$/.test(tok)) {
+          htmlOut += escapeHtml(tok);
+        } else {
+          htmlOut += '<span class="tts-tok" data-tts-start="' + st + '" data-tts-end="' + en + '">' + escapeHtml(tok) + '</span>';
+        }
+      });
+    });
+    return { html: htmlOut, spoken: spokenOut };
+  }
+
+  function highlightRangeInContainer(container, charIdx, charLen) {
+    if (!container) return;
+    var endIdx = charIdx + Math.max(1, charLen || 1);
+    var nodes = container.querySelectorAll('.tts-tok');
+    var firstActive = null;
+    nodes.forEach(function(el) {
+      var s = Number(el.getAttribute('data-tts-start'));
+      var e = Number(el.getAttribute('data-tts-end'));
+      var match = (s < endIdx && e > charIdx);
+      el.classList.toggle('tts-active', match);
+      if (match && !firstActive) firstActive = el;
+    });
+    if (firstActive && typeof firstActive.scrollIntoView === 'function') {
+      try { firstActive.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    }
+  }
+
+  function startFallbackHighlighterFromChar(container, fullSpokenText, startCharIdx, rate) {
+    if (!container) return;
+    clearTtsTimers();
+    var nodes = Array.from(container.querySelectorAll('.tts-tok'));
+    if (!nodes.length) return;
+    var idx = 0;
+    for (var k = 0; k < nodes.length; k++) {
+      if (Number(nodes[k].getAttribute('data-tts-end')) > startCharIdx) {
+        idx = k;
+        break;
+      }
+    }
+    var baseMs = Math.round(255 / Math.max(0.5, rate || 0.85));
+
+    function step() {
+      if (ttsState.paused || ttsState.boundaryWorked || ttsState.activeContainer !== container) return;
+      if (idx >= nodes.length) return;
+      nodes.forEach(function(n, i) { n.classList.toggle('tts-active', i === idx); });
+      var curNode = nodes[idx];
+      var startPos = Number(curNode.getAttribute('data-tts-start')) || 0;
+      var endPos = Number(curNode.getAttribute('data-tts-end')) || (startPos + 1);
+      ttsState.currentCharIndex = startPos;
+      var nextChar = fullSpokenText.charAt(endPos);
+      var extraPause = /[。！？]/.test(nextChar) ? 320 : (/[，、；：]/.test(nextChar) ? 180 : 0);
+      var tokLen = Math.max(1, (curNode.textContent || '').trim().length);
+      var dur = (tokLen > 1 ? Math.min(480, baseMs * 1.4) : baseMs) + extraPause;
+      idx++;
+      ttsState.fallbackTimer = setTimeout(step, dur);
+    }
+    step();
+  }
+
+  function launchUtteranceFromOffset(fullText, offset, containerEl, btnEl, pauseBtnEl) {
+    var sliceText = String(fullText || '').slice(offset);
+    if (!sliceText.trim()) {
+      clearTtsHighlight(false);
+      return;
+    }
+
+    var rate = ttsState.rate || 0.85;
+    var u = new SpeechSynthesisUtterance(sliceText);
+    var voice = pickMandarinVoice();
+    u.lang = (voice && voice.lang) ? voice.lang : 'zh-TW';
+    if (voice) { try { u.voice = voice; } catch (e) {} }
+    u.rate = rate;
+    u.pitch = 1.0;
+
+    ttsState.utterance = u;
+    window.__activeUtterance = u;
+    ttsState.boundaryWorked = false;
+    ttsState.paused = false;
+    ttsState.speaking = true;
+    ttsState.fullText = fullText;
+    ttsState.baseOffset = offset;
+    ttsState.currentCharIndex = offset;
+    ttsState.activeContainer = containerEl || null;
+
+    if (btnEl) {
+      if (!btnEl.getAttribute('data-orig-label')) {
+        btnEl.setAttribute('data-orig-label', btnEl.textContent);
+      }
+      ttsState.activeBtn = btnEl;
+      btnEl.classList.add('speaking');
+      var origLbl = btnEl.getAttribute('data-orig-label').trim();
+      btnEl.textContent = (origLbl === '🔊' || origLbl === '🔊 讀選項') ? '⏹ 停止' : '⏹ 停止朗讀';
+    }
+    if (pauseBtnEl) {
+      ttsState.activePauseBtn = pauseBtnEl;
+      updatePauseBtnUI(pauseBtnEl, 'playing');
+    }
+
+    u.onboundary = function(ev) {
+      if (ttsState.utterance !== u || ttsState.paused || !containerEl) return;
+      if (typeof ev.charIndex === 'number') {
+        var absIdx = offset + ev.charIndex;
+        ttsState.boundaryWorked = true;
+        ttsState.currentCharIndex = absIdx;
+        clearTtsTimers();
+        highlightRangeInContainer(containerEl, absIdx, ev.charLength || 1);
+        // Watchdog: if iOS Safari only fires onboundary once, resume fallback highlighter automatically
+        ttsState.boundaryWatchdog = setTimeout(function() {
+          if (ttsState.utterance === u && !ttsState.paused && ttsState.activeContainer === containerEl) {
+            ttsState.boundaryWorked = false;
+            startFallbackHighlighterFromChar(containerEl, fullText, ttsState.currentCharIndex + 1, rate);
+          }
+        }, 1200);
+      }
+    };
+    u.onend = function() {
+      if (ttsState.utterance !== u || ttsState.paused) return;
+      if (ttsState.queue && ttsState.queue.length > 0) {
+        var nextItem = ttsState.queue.shift();
+        if (ttsState.activeContainer) {
+          ttsState.activeContainer.querySelectorAll('.tts-active').forEach(function(el) {
+            el.classList.remove('tts-active');
+          });
+        }
+        launchUtteranceFromOffset(nextItem.text, 0, nextItem.container, btnEl, pauseBtnEl);
+        return;
+      }
+      clearTtsHighlight(false);
+      ttsState.utterance = null;
+      window.__activeUtterance = null;
+    };
+    u.onerror = function() {
+      if (ttsState.utterance === u && !ttsState.paused) {
+        clearTtsHighlight(false);
+        ttsState.utterance = null;
+        window.__activeUtterance = null;
+      }
+    };
+
     try {
-      var clean = String(text).replace(/［\s*］/g, '什麼');
-      var u = new SpeechSynthesisUtterance(clean);
-      u.lang = 'zh-TW';
-      u.rate = 0.88;
-      var voices = window.speechSynthesis.getVoices() || [];
-      var zhVoice = voices.find(function(v) { return /zh[-_](TW|HK|CN)/i.test(v.lang); });
-      if (zhVoice) u.voice = zhVoice;
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       window.speechSynthesis.speak(u);
-    } catch (e) {}
+      if (containerEl) {
+        startFallbackHighlighterFromChar(containerEl, fullText, offset, rate);
+      }
+    } catch (e) {
+      clearTtsHighlight(false);
+      showToast('語音朗讀暫時無法啟動，請再點一次試試！');
+    }
+  }
+
+  function togglePauseSpeech() {
+    if (!ttsState.speaking && !ttsState.paused) return;
+    if (!ttsState.paused) {
+      // iOS-safe pause: freeze highlight at currentCharIndex and cancel audio cleanly
+      ttsState.paused = true;
+      ttsState.speaking = false;
+      clearTtsTimers();
+      ttsState.utterance = null;
+      window.__activeUtterance = null;
+      try {
+        if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+      if (ttsState.activePauseBtn) updatePauseBtnUI(ttsState.activePauseBtn, 'paused');
+    } else {
+      // Resume synchronously inside user tap from exact paused character index
+      launchUtteranceFromOffset(
+        ttsState.fullText,
+        ttsState.currentCharIndex,
+        ttsState.activeContainer,
+        ttsState.activeBtn,
+        ttsState.activePauseBtn
+      );
+    }
+  }
+
+  function speakChinese(text, containerEl, btnEl, pauseBtnEl) {
+    if (!text) return;
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
+      showToast('此瀏覽器暫不支援語音朗讀');
+      return;
+    }
+    // Toggle stop if tapping the same active button
+    if (btnEl && ttsState.activeBtn === btnEl && (ttsState.speaking || ttsState.paused)) {
+      stopSpeech();
+      return;
+    }
+    stopSpeech();
+    var clean = String(text).replace(/［\s*］/g, '什麼').trim();
+    if (!clean) return;
+    launchUtteranceFromOffset(clean, 0, containerEl || null, btnEl || null, pauseBtnEl || null);
+  }
+
+  function speakChineseSequence(items, btnEl, pauseBtnEl) {
+    if (!Array.isArray(items) || !items.length) return;
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
+      showToast('此瀏覽器暫不支援語音朗讀');
+      return;
+    }
+    if (btnEl && ttsState.activeBtn === btnEl && (ttsState.speaking || ttsState.paused)) {
+      stopSpeech();
+      return;
+    }
+    stopSpeech();
+    var cleaned = items.filter(function(it) { return it && String(it.text || '').trim(); }).map(function(it) {
+      return { text: String(it.text).replace(/［\s*］/g, '什麼').trim(), container: it.container || null };
+    });
+    if (!cleaned.length) return;
+    var first = cleaned.shift();
+    ttsState.queue = cleaned;
+    launchUtteranceFromOffset(first.text, 0, first.container, btnEl || null, pauseBtnEl || null);
   }
 
   // Deterministic shuffle per question so options are randomized consistently
@@ -1070,11 +1508,19 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
   }
 
   function applyThemeAndShowUI(offlineNotice) {
-    var theme = (state.player && state.player.theme === 'snakes') ? 'snakes' : 'minecraft';
+    // Strictly enforce Ollie = Snakes & Ladders, Milo / Aidan / Ethan = Minecraft
+    var rawTheme = (state.player && state.player.theme) ? String(state.player.theme).toLowerCase().trim() : '';
+    var theme = (state.childId === 'ollie' || (state.childId !== 'milo' && state.childId !== 'aidan' && state.childId !== 'ethan' && rawTheme === 'snakes'))
+      ? 'snakes' : 'minecraft';
     document.documentElement.setAttribute('data-theme', theme);
+    document.body.setAttribute('data-theme', theme);
+    var snakesEl = document.getElementById('snakes-track');
+    var mcEl = document.getElementById('minecraft-bar');
+    if (snakesEl) snakesEl.style.display = (theme === 'snakes') ? 'flex' : 'none';
+    if (mcEl) mcEl.style.display = (theme === 'minecraft') ? 'flex' : 'none';
     document.title = theme === 'snakes'
       ? (state.player.displayName + ' 蛇梯棋中文聯賽 3.0')
-      : (state.player.displayName + ' 中文大冒險 3.0 聯賽版');
+      : (state.player.displayName + ' Minecraft 中文大冒險 3.0');
 
     // Sort levels date descending -> auto-select newest (index 0)
     state.levels.sort(function(a, b) {
@@ -1245,18 +1691,32 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
 
   function renderSnakesTrack() {
     var track = document.getElementById('snakes-track');
+    var mcBar = document.getElementById('minecraft-bar');
     var lvl = currentLevel();
-    if (!track || !lvl) return;
+    if (!lvl) return;
     var totalSteps = (lvl.recognition || []).length + (lvl.handwriting || []).length +
       ((lvl.story && lvl.story.parts) ? lvl.story.parts.reduce(function(s, p) { return s + (p.questions || []).length; }, 0) : 0);
     var doneSteps = Object.keys(state.recAnswered).length + Object.keys(state.hwDone).length + Object.keys(state.storyAnswered).length;
-    var html = '';
-    for (var i = 0; i < totalSteps; i++) {
-      var cls = i < doneSteps ? 'passed' : (i === doneSteps ? 'current' : '');
-      var icon = i === doneSteps ? '🏎️' : (i === totalSteps - 1 ? '🏁' : (i + 1));
-      html += '<div class="track-cell ' + cls + '">' + icon + '</div>';
+
+    if (track) {
+      var sHtml = '<span style="font-size:0.8rem;font-weight:900;color:#9a3412;white-space:nowrap;">🎲 蛇梯棋</span>';
+      for (var i = 0; i < totalSteps; i++) {
+        var cls = i < doneSteps ? 'passed' : (i === doneSteps ? 'current' : '');
+        var icon = i === doneSteps ? '🏎️' : (i === totalSteps - 1 ? '🏁' : (i % 5 === 3 ? '🪜' : (i + 1)));
+        sHtml += '<div class="track-cell ' + cls + '">' + icon + '</div>';
+      }
+      track.innerHTML = sHtml;
     }
-    track.innerHTML = html;
+
+    if (mcBar) {
+      var mHtml = '<span style="font-size:0.78rem;font-weight:900;color:#34d399;white-space:nowrap;">⛏️ 挖礦進度</span>';
+      for (var j = 0; j < totalSteps; j++) {
+        var mCls = j < doneSteps ? 'mined' : (j === doneSteps ? 'current' : '');
+        var mIcon = j < doneSteps ? '💎' : (j === doneSteps ? '⛏️' : (j === totalSteps - 1 ? '🏆' : '▪'));
+        mHtml += '<div class="mc-block ' + mCls + '">' + mIcon + '</div>';
+      }
+      mcBar.innerHTML = mHtml;
+    }
   }
 
   // ===== RENDER STAGE =====
@@ -1355,15 +1815,17 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
     var pct = Math.round((doneCount / items.length) * 100);
     var alreadyCorrect = Boolean(state.recAnswered[state.recIdx]);
     var blankDisplay = alreadyCorrect ? escapeHtml(q.answer) : '&nbsp;&nbsp;&nbsp;';
-    var formattedSentence = escapeHtml(q.sentence).replace(/［\s*］/g, '<span class="blank-slot">' + blankDisplay + '</span>');
+    var recTts = buildTtsTokenizedHtml(q.sentence, blankDisplay, alreadyCorrect ? q.answer : '什麼');
+    var formattedSentence = recTts.html;
     var opts = shuffleDeterministic(q.options || [], lvl.levelId + '_rec_' + state.recIdx);
 
     var html = syncBanner +
       '<div class="progress-row"><span>選字進度：第 ' + (state.recIdx + 1) + ' / ' + items.length + ' 題</span><span>已完成 ' + doneCount + ' 題</span></div>' +
       '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
-      '<div class="sentence-box">' + formattedSentence + '</div>' +
+      '<div class="sentence-box" id="rec-sentence-box">' + formattedSentence + '</div>' +
       '<div class="action-row">' +
         '<button class="btn" id="btn-speak-rec" type="button">🔊 朗讀題目</button>' +
+        '<button class="btn" id="btn-pause-rec" type="button" style="display:none;">⏸ 暫停</button>' +
         '<button class="btn" id="btn-hint-rec" type="button">💡 提示</button>' +
         (state.recIdx > 0 ? '<button class="btn" id="btn-prev-rec" type="button">⬅️ 上一題</button>' : '') +
         (state.recIdx < items.length - 1 ? '<button class="btn" id="btn-next-rec" type="button">下一題 ➡️</button>' : '') +
@@ -1384,7 +1846,10 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
     }
     stage.innerHTML = html;
 
-    document.getElementById('btn-speak-rec').addEventListener('click', function() { speakChinese(q.sentence); });
+    document.getElementById('btn-speak-rec').addEventListener('click', function() {
+      speakChinese(recTts.spoken, document.getElementById('rec-sentence-box'), document.getElementById('btn-speak-rec'), document.getElementById('btn-pause-rec'));
+    });
+    document.getElementById('btn-pause-rec').addEventListener('click', togglePauseSpeech);
     document.getElementById('btn-hint-rec').addEventListener('click', function() {
       var hb = document.getElementById('rec-hint');
       hb.classList.toggle('show');
@@ -1458,12 +1923,21 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
           '<div class="hw-guide-char" id="hw-guide" style="opacity:' + (state.showGuide ? '1' : '0') + ';">' + escapeHtml(item.char) + '</div>' +
           '<canvas id="hw-canvas"></canvas>' +
         '</div>' +
-        '<div class="hw-info">' +
-          '<div class="hw-char-title"><span>' + escapeHtml(item.char) + '</span><span class="hw-pinyin">' + escapeHtml(item.pinyin || '') + '</span></div>' +
+        '<div class="hw-info" id="hw-tts-container">' +
+          '<div class="hw-char-title"><span class="tts-tok" data-tts-start="0" data-tts-end="' + String(item.char || '').length + '">' + escapeHtml(item.char) + '</span><span class="hw-pinyin">' + escapeHtml(item.pinyin || '') + '</span></div>' +
           '<div class="hw-meta">部首：' + escapeHtml(item.radical || '—') + ' • 筆畫：' + escapeHtml(item.strokes || '—') + ' 畫</div>' +
-          '<div class="hw-words">' + (item.words || []).map(function(w) { return '<span class="word-tag">' + escapeHtml(w) + '</span>'; }).join('') + '</div>' +
+          '<div class="hw-words">' + (function() {
+            var offset = String(item.char || '').length + 1;
+            return (item.words || []).map(function(w, wi) {
+              var s = offset;
+              var e = offset + String(w || '').length;
+              offset = e + 1;
+              return '<span class="word-tag tts-tok" data-tts-start="' + s + '" data-tts-end="' + e + '">' + escapeHtml(w) + '</span>';
+            }).join('');
+          })() + '</div>' +
           '<div class="action-row" style="margin-top:6px;">' +
             '<button class="btn" id="btn-hw-speak" type="button">🔊 讀音</button>' +
+            '<button class="btn" id="btn-hw-pause" type="button" style="display:none;">⏸ 暫停</button>' +
             '<button class="btn" id="btn-hw-guide" type="button">' + (state.showGuide ? '🙈 隱藏描紅' : '👁️ 顯示描紅') + '</button>' +
             '<button class="btn" id="btn-hw-clear" type="button">🧹 重寫</button>' +
           '</div>' +
@@ -1484,8 +1958,10 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
 
     setupHandwritingCanvas();
     document.getElementById('btn-hw-speak').addEventListener('click', function() {
-      speakChinese(item.char + '。' + (item.words || []).slice(0, 2).join('，'));
+      var hwSpoken = item.char + '。' + (item.words || []).join('，');
+      speakChinese(hwSpoken, document.getElementById('hw-tts-container'), document.getElementById('btn-hw-speak'), document.getElementById('btn-hw-pause'));
     });
+    document.getElementById('btn-hw-pause').addEventListener('click', togglePauseSpeech);
     document.getElementById('btn-hw-guide').addEventListener('click', function() {
       state.showGuide = !state.showGuide;
       document.getElementById('hw-guide').style.opacity = state.showGuide ? '1' : '0';
@@ -1575,11 +2051,13 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
     });
     var allModulesDone = isModuleComplete('recognition') && isModuleComplete('handwriting') && isModuleComplete('story');
 
+    var storyTts = buildTtsTokenizedHtml(part.content || '', '', '');
     var html = syncBanner +
       '<div class="progress-row"><span>📖 ' + escapeHtml(story.title || lvl.theme) + '</span><span>第 ' + (state.storyPartIdx + 1) + ' / ' + parts.length + ' 段</span></div>' +
-      '<div class="story-card">' + escapeHtml(part.content || '') + '</div>' +
+      '<div class="story-card" id="story-tts-box">' + storyTts.html + '</div>' +
       '<div class="action-row">' +
         '<button class="btn" id="btn-speak-story" type="button">🔊 朗讀這段故事</button>' +
+        '<button class="btn" id="btn-pause-story" type="button" style="display:none;">⏸ 暫停</button>' +
         (state.storyPartIdx > 0 ? '<button class="btn" id="btn-story-prev" type="button">⬅️ 回第一段</button>' : '') +
       '</div>';
 
@@ -1589,11 +2067,25 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
       var opts = shuffleDeterministic(q.options || [], lvl.levelId + '_st_' + qKey);
       html += '<div style="background:var(--card-soft);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">' +
         (q.isIdiom ? '<div><span class="idiom-badge">🏮 成語小挑戰：' + escapeHtml(q.idiom || '') + '</span></div>' : '') +
-        '<div style="font-weight:800;font-size:1rem;line-height:1.5;">' + (qi + 1) + '. ' + escapeHtml(q.question) + '</div>' +
+        (function() {
+          var qTts = buildTtsTokenizedHtml(q.question || '', '', '');
+          return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">' +
+            '<div id="story-q-box-' + qi + '" style="font-weight:800;font-size:1rem;line-height:1.5;flex:1;">' + (qi + 1) + '. ' + qTts.html + '</div>' +
+            '<div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<button class="icon-btn btn-speak-sq" data-qi="' + qi + '" data-spoken="' + escapeHtml(qTts.spoken) + '" type="button" title="普通話朗讀題目與選項">🔊 讀題目＋選項</button>' +
+              '<button class="icon-btn btn-pause-sq" id="btn-pause-sq-' + qi + '" type="button" style="display:none;">⏸ 暫停</button>' +
+            '</div>' +
+          '</div>';
+        })() +
         '<div class="story-options">' +
-          opts.map(function(o) {
+          opts.map(function(o, oi) {
             var cls = (answered && o === q.answer) ? 'option-btn correct' : 'option-btn';
-            return '<button class="' + cls + '" data-qkey="' + qKey + '" data-qi="' + qi + '" data-opt="' + escapeHtml(o) + '" type="button">' + escapeHtml(o) + '</button>';
+            var oTts = buildTtsTokenizedHtml(o || '', '', '');
+            var optBoxId = 'story-opt-box-' + qi + '-' + oi;
+            return '<div class="story-opt-row">' +
+              '<button class="' + cls + '" id="' + optBoxId + '" data-qkey="' + qKey + '" data-qi="' + qi + '" data-opt="' + escapeHtml(o) + '" type="button">' + oTts.html + '</button>' +
+              '<button class="icon-btn btn-speak-so" data-box="' + optBoxId + '" data-spoken="' + escapeHtml(oTts.spoken) + '" type="button" title="普通話朗讀此選項">🔊 讀選項</button>' +
+            '</div>';
           }).join('') +
         '</div>' +
         (answered && q.isIdiom && q.idiomMeaning ? '<div class="hint-box show">🏮 <strong>' + escapeHtml(q.idiom) + '</strong>：' + escapeHtml(q.idiomMeaning) + '</div>' : '') +
@@ -1625,7 +2117,32 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
 
     stage.innerHTML = html;
 
-    document.getElementById('btn-speak-story').addEventListener('click', function() { speakChinese(part.content); });
+    document.getElementById('btn-speak-story').addEventListener('click', function() {
+      speakChinese(storyTts.spoken, document.getElementById('story-tts-box'), document.getElementById('btn-speak-story'), document.getElementById('btn-pause-story'));
+    });
+    document.getElementById('btn-pause-story').addEventListener('click', togglePauseSpeech);
+    stage.querySelectorAll('.btn-speak-sq').forEach(function(sqBtn) {
+      sqBtn.addEventListener('click', function() {
+        var qi = sqBtn.getAttribute('data-qi');
+        var qSp = sqBtn.getAttribute('data-spoken') || '';
+        var seq = [{ text: qSp, container: document.getElementById('story-q-box-' + qi) }];
+        stage.querySelectorAll('.btn-speak-so[data-box^="story-opt-box-' + qi + '-"]').forEach(function(oBtn) {
+          seq.push({ text: oBtn.getAttribute('data-spoken') || '', container: document.getElementById(oBtn.getAttribute('data-box')) });
+        });
+        speakChineseSequence(seq, sqBtn, document.getElementById('btn-pause-sq-' + qi));
+      });
+    });
+    stage.querySelectorAll('.btn-pause-sq').forEach(function(pBtn) {
+      pBtn.addEventListener('click', togglePauseSpeech);
+    });
+    stage.querySelectorAll('.btn-speak-so').forEach(function(soBtn) {
+      soBtn.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        var boxId = soBtn.getAttribute('data-box');
+        var sp = soBtn.getAttribute('data-spoken') || '';
+        speakChinese(sp, document.getElementById(boxId), soBtn, document.getElementById('btn-pause-story'));
+      });
+    });
     var prevP = document.getElementById('btn-story-prev');
     if (prevP) prevP.addEventListener('click', function() { state.storyPartIdx--; renderStage(); });
     var nextP = document.getElementById('btn-story-next-part');
