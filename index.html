@@ -450,6 +450,83 @@ body {
   flex-direction: column;
   gap: 10px;
 }
+.rec-opt-card {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.rec-opt-card .option-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 8px;
+}
+.opt-pinyin {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+.option-btn.correct .opt-pinyin,
+.option-btn.wrong .opt-pinyin {
+  color: rgba(255,255,255,0.92);
+}
+.opt-word {
+  font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.btn-speak-ro {
+  flex-shrink: 0;
+  min-width: 42px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  border-radius: 12px;
+}
+.word-tag {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+}
+.word-tag-py {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.1;
+}
+.hw-feedback {
+  display: none;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.45;
+  border: 1.5px solid var(--border);
+  background: var(--card-soft);
+}
+.hw-feedback.show { display: block; }
+.hw-feedback.ok {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.14);
+  color: #065f46;
+}
+[data-theme="minecraft"] .hw-feedback.ok { color: #6ee7b7; }
+.hw-feedback.warn {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+  color: #92400e;
+}
+[data-theme="minecraft"] .hw-feedback.warn { color: #fde68a; }
 .story-opt-row {
   display: flex;
   align-items: stretch;
@@ -772,7 +849,7 @@ body {
     <div class="hud-group">
       <div class="player-chip">
         <span class="player-avatar" id="hud-avatar">⛏️</span>
-        <span id="hud-name">Milo</span><span id="hud-ver" style="font-size:0.68rem;opacity:0.65;font-weight:700;">v3.2</span>
+        <span id="hud-name">Milo</span><span id="hud-ver" style="font-size:0.68rem;opacity:0.65;font-weight:700;">v3.4</span>
       </div>
       <span class="pill pill-streak" id="hud-streak" title="連勝天數">🔥 0天</span>
     </div>
@@ -815,6 +892,7 @@ body {
     </div>
     <div id="league-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     <div id="cheers-feed" style="font-size:0.82rem;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;"></div>
+    <button class="btn btn-primary" id="btn-league-start" type="button" style="width:100%;margin-top:4px;">🚀 開始今天的挑戰！</button>
   </div>
 </div>
 
@@ -834,7 +912,7 @@ body {
 <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="modal-header">
-      <div class="modal-title">⚙️ 雲端連線設定 <span style="font-size:0.75rem;color:var(--muted);font-weight:700;">v3.2</span></div>
+      <div class="modal-title">⚙️ 雲端連線設定 <span style="font-size:0.75rem;color:var(--muted);font-weight:700;">v3.4</span></div>
       <button class="icon-btn" id="btn-close-settings" type="button">✕</button>
     </div>
     <div style="font-size:0.86rem;color:var(--muted);line-height:1.5;">
@@ -874,6 +952,7 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
     currentLevelIdx: 0,
     activeTab: 'recognition',
     league: null,
+    hasAutoOpenedLeague: false,
     dailyQuota: null,
     // Per-level runtime tracking
     recIdx: 0,
@@ -1046,6 +1125,58 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
         window.speechSynthesis.cancel();
       }
     } catch (e) {}
+  }
+
+  var CHAR_PINYIN = {
+    '一':'yī','下':'xià','不':'bù','世':'shì','久':'jiǔ','人':'rén','伴':'bàn','侵':'qīn',
+    '倍':'bèi','側':'cè','冰':'bīng','刻':'kè','則':'zé','加':'jiā','化':'huà','參':'cān',
+    '唱':'chàng','圖':'tú','土':'tǔ','城':'chéng','堅':'jiān','壁':'bì','大':'dà','奇':'qí',
+    '妖':'yāo','富':'fù','察':'chá','寫':'xiě','寶':'bǎo','岩':'yán','度':'dù','待':'dài',
+    '復':'fù','快':'kuài','念':'niàn','成':'chéng','戴':'dài','手':'shǒu','找':'zhǎo','抱':'bào',
+    '拉':'lā','推':'tuī','損':'sǔn','支':'zhī','敬':'jìng','日':'rì','時':'shí','書':'shū',
+    '月':'yuè','服':'fú','望':'wàng','木':'mù','查':'chá','極':'jí','水':'shuǐ','池':'chí',
+    '沃':'wò','沙':'shā','河':'hé','洋':'yáng','深':'shēn','淹':'yān','湖':'hú','火':'huǒ',
+    '燈':'dēng','爬':'pá','特':'tè','獸':'shòu','玉':'yù','珍':'zhēn','球':'qiú','白':'bái',
+    '盛':'shèng','看':'kàn','破':'pò','礦':'kuàng','空':'kōng','筆':'bǐ','節':'jié','索':'suǒ',
+    '結':'jié','綢':'chóu','綿':'mián','線':'xiàn','織':'zhī','繪':'huì','繼':'jì','腹':'fù',
+    '苟':'gǒu','融':'róng','蟲':'chóng','行':'xíng','複':'fù','覆':'fù','視':'shì','覽':'lǎn',
+    '記':'jì','誠':'chéng','讀':'dú','谷':'gǔ','費':'fèi','路':'lù','躍':'yuè','遠':'yuǎn',
+    '遺':'yí','配':'pèi','量':'liàng','錄':'lù','陽':'yáng','險':'xiǎn','雨':'yǔ','雲':'yún',
+    '預':'yù','頭':'tóu','風':'fēng','高':'gāo','髮':'fà','魚':'yú','鳥':'niǎo',
+    '絲':'sī','雪':'xuě','山':'shān','石':'shí','天':'tiān','地':'dì','花':'huā','草':'cǎo',
+    '樹':'shù','林':'lín','森':'sēn','星':'xīng','光':'guāng','明':'míng','亮':'liàng','黑':'hēi',
+    '紅':'hóng','藍':'lán','綠':'lǜ','黃':'huáng','金':'jīn','銀':'yín','鐵':'tiě','銅':'tóng',
+    '家':'jiā','學':'xué','生':'shēng','老':'lǎo','師':'shī','友':'yǒu','好':'hǎo','多':'duō',
+    '少':'shǎo','小':'xiǎo','長':'cháng','短':'duǎn','新':'xīn','舊':'jiù','開':'kāi','關':'guān',
+    '來':'lái','去':'qù','上':'shàng','中':'zhōng','左':'zuǒ','右':'yòu','前':'qián','後':'hòu',
+    '東':'dōng','西':'xī','南':'nán','北':'běi','春':'chūn','夏':'xià','秋':'qiū','冬':'dōng',
+    '心':'xīn','愛':'ài','笑':'xiào','哭':'kū','跑':'pǎo','跳':'tiào','飛':'fēi','游':'yóu',
+    '吃':'chī','喝':'hē','睡':'shuì','醒':'xǐng','聽':'tīng','說':'shuō','問':'wèn','答':'dá',
+    '想':'xiǎng','知':'zhī','道':'dào','會':'huì','能':'néng','要':'yào','可':'kě','以':'yǐ',
+    '們':'men','我':'wǒ','你':'nǐ','他':'tā','她':'tā','它':'tā','這':'zhè','那':'nà',
+    '的':'de','了':'le','在':'zài','有':'yǒu','是':'shì','和':'hé','與':'yǔ','到':'dào'
+  };
+
+  function getPinyinForText(text, explicitPinyin) {
+    if (explicitPinyin && String(explicitPinyin).trim()) return String(explicitPinyin).trim();
+    var str = String(text || '').trim();
+    if (!str) return '';
+    // Build dynamic lookup from current levels' handwriting items too
+    var dynamicMap = {};
+    if (state && Array.isArray(state.levels)) {
+      state.levels.forEach(function(lv) {
+        (lv.handwriting || []).forEach(function(h) {
+          if (h && h.char && h.pinyin) dynamicMap[h.char] = h.pinyin;
+        });
+      });
+    }
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      if (dynamicMap[ch]) out.push(dynamicMap[ch]);
+      else if (CHAR_PINYIN[ch]) out.push(CHAR_PINYIN[ch]);
+    }
+    return out.join(' ');
   }
 
   function buildTtsTokenizedHtml(rawText, blankReplacementHtml, blankSpokenText) {
@@ -1456,7 +1587,11 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
       state.league = data.league || null;
       state.dailyQuota = data.dailyQuota || null;
       applyThemeAndShowUI();
-      maybeShowMondayRecap();
+      var showedRecap = maybeShowMondayRecap();
+      if (!showedRecap && !state.hasAutoOpenedLeague) {
+        state.hasAutoOpenedLeague = true;
+        openLeagueModal(true);
+      }
     } catch (err) {
       if (window.DEFAULT_BANKS[state.childId]) {
         loadOfflineFallback('目前處於離線模式，完成後會在恢復網路時自動同步到聯賽！');
@@ -1505,6 +1640,10 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
       totalRemaining: 2
     };
     applyThemeAndShowUI(noticeMsg);
+    if (!state.hasAutoOpenedLeague) {
+      state.hasAutoOpenedLeague = true;
+      openLeagueModal(true);
+    }
   }
 
   function applyThemeAndShowUI(offlineNotice) {
@@ -1824,7 +1963,7 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
       '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
       '<div class="sentence-box" id="rec-sentence-box">' + formattedSentence + '</div>' +
       '<div class="action-row">' +
-        '<button class="btn" id="btn-speak-rec" type="button">🔊 朗讀題目</button>' +
+        '<button class="btn" id="btn-speak-rec" type="button">🔊 朗讀題目＋選項</button>' +
         '<button class="btn" id="btn-pause-rec" type="button" style="display:none;">⏸ 暫停</button>' +
         '<button class="btn" id="btn-hint-rec" type="button">💡 提示</button>' +
         (state.recIdx > 0 ? '<button class="btn" id="btn-prev-rec" type="button">⬅️ 上一題</button>' : '') +
@@ -1832,9 +1971,18 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
       '</div>' +
       '<div class="hint-box" id="rec-hint">' + escapeHtml(q.socraticHint || q.hint || '') + '</div>' +
       '<div class="options-grid" id="rec-options">' +
-        opts.map(function(o) {
+        opts.map(function(o, oi) {
           var cls = (alreadyCorrect && o === q.answer) ? 'option-btn correct' : 'option-btn';
-          return '<button class="' + cls + '" data-opt="' + escapeHtml(o) + '" type="button">' + escapeHtml(o) + '</button>';
+          var py = getPinyinForText(o, q.optionPinyin && q.optionPinyin[o]);
+          var oTts = buildTtsTokenizedHtml(o, '', '');
+          var boxId = 'rec-opt-box-' + oi;
+          return '<div class="rec-opt-card">' +
+            '<button class="' + cls + '" data-opt="' + escapeHtml(o) + '" type="button">' +
+              (py ? '<span class="opt-pinyin">' + escapeHtml(py) + '</span>' : '') +
+              '<span class="opt-word" id="' + boxId + '">' + oTts.html + '</span>' +
+            '</button>' +
+            '<button class="icon-btn btn-speak-ro" data-box="' + boxId + '" data-spoken="' + escapeHtml(oTts.spoken) + '" type="button" title="普通話朗讀選項">🔊</button>' +
+          '</div>';
         }).join('') +
       '</div>';
 
@@ -1847,9 +1995,24 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
     stage.innerHTML = html;
 
     document.getElementById('btn-speak-rec').addEventListener('click', function() {
-      speakChinese(recTts.spoken, document.getElementById('rec-sentence-box'), document.getElementById('btn-speak-rec'), document.getElementById('btn-pause-rec'));
+      var seq = [{ text: recTts.spoken, container: document.getElementById('rec-sentence-box') }];
+      stage.querySelectorAll('#rec-options .btn-speak-ro').forEach(function(roBtn) {
+        seq.push({
+          text: roBtn.getAttribute('data-spoken'),
+          container: document.getElementById(roBtn.getAttribute('data-box'))
+        });
+      });
+      speakChineseSequence(seq, document.getElementById('btn-speak-rec'), document.getElementById('btn-pause-rec'));
     });
     document.getElementById('btn-pause-rec').addEventListener('click', togglePauseSpeech);
+    stage.querySelectorAll('#rec-options .btn-speak-ro').forEach(function(roBtn) {
+      roBtn.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        var boxId = roBtn.getAttribute('data-box');
+        var sp = roBtn.getAttribute('data-spoken');
+        speakChinese(sp, document.getElementById(boxId), roBtn, document.getElementById('btn-pause-rec'));
+      });
+    });
     document.getElementById('btn-hint-rec').addEventListener('click', function() {
       var hb = document.getElementById('rec-hint');
       hb.classList.toggle('show');
@@ -1874,8 +2037,11 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
           state.recAnswered[state.recIdx] = true;
           state.tierStats[tierKey].c += 1;
           state.tierStats[tierKey].t += 1;
-          showToast('答對了！✨ ' + q.answer);
-          speakChinese(q.answer);
+          var blankSlot = document.querySelector('#rec-sentence-box .blank-slot');
+          if (blankSlot) blankSlot.textContent = q.answer;
+          var ansPy = getPinyinForText(q.answer, q.optionPinyin && q.optionPinyin[q.answer]);
+          showToast('答對了！✨ ' + q.answer + (ansPy ? ' (' + ansPy + ')' : ''));
+          speakChinese(q.answer, btn.querySelector('.opt-word'), null, null);
           updateTabsUI();
           state.busy = true;
           clearTimeout(recAdvanceTimer);
@@ -1887,7 +2053,7 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
               state.recIdx++;
             }
             renderStage();
-          }, 520);
+          }, 1350);
         } else {
           btn.classList.add('wrong');
           state.retries += 1;
@@ -1895,13 +2061,13 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
           state.tierStats[tierKey].t += 1;
           if (state.weakChars.indexOf(q.answer) === -1) state.weakChars.push(q.answer);
           document.getElementById('rec-hint').classList.add('show');
-          showToast('再想想看，看看提示喔！💡');
+          showToast('再想想看，可以點 🔊 聽讀音或看提示喔！💡');
         }
       });
     });
   }
 
-  // ===== MODULE 2: HANDWRITING (OFFLINE-SAFE CANVAS) =====
+  // ===== MODULE 2: HANDWRITING (ACCURATE PIXEL-MATCHING CANVAS) =====
   function renderHandwriting(stage, lvl, syncBanner) {
     var items = lvl.handwriting || [];
     if (!items.length) {
@@ -1913,6 +2079,7 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
     var doneCount = Object.keys(state.hwDone).length;
     var pct = Math.round((doneCount / items.length) * 100);
     state.strokeCount = 0;
+    var charPy = getPinyinForText(item.char, item.pinyin);
 
     var html = syncBanner +
       '<div class="progress-row"><span>練字進度：第 ' + (state.hwIdx + 1) + ' / ' + items.length + ' 字</span><span>已完成 ' + doneCount + ' 字</span></div>' +
@@ -1924,18 +2091,23 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
           '<canvas id="hw-canvas"></canvas>' +
         '</div>' +
         '<div class="hw-info" id="hw-tts-container">' +
-          '<div class="hw-char-title"><span class="tts-tok" data-tts-start="0" data-tts-end="' + String(item.char || '').length + '">' + escapeHtml(item.char) + '</span><span class="hw-pinyin">' + escapeHtml(item.pinyin || '') + '</span></div>' +
+          '<div class="hw-char-title"><span class="tts-tok" data-tts-start="0" data-tts-end="' + String(item.char || '').length + '">' + escapeHtml(item.char) + '</span><span class="hw-pinyin">' + escapeHtml(charPy) + '</span></div>' +
           '<div class="hw-meta">部首：' + escapeHtml(item.radical || '—') + ' • 筆畫：' + escapeHtml(item.strokes || '—') + ' 畫</div>' +
           '<div class="hw-words">' + (function() {
             var offset = String(item.char || '').length + 1;
-            return (item.words || []).map(function(w, wi) {
+            return (item.words || []).map(function(w) {
               var s = offset;
               var e = offset + String(w || '').length;
               offset = e + 1;
-              return '<span class="word-tag tts-tok" data-tts-start="' + s + '" data-tts-end="' + e + '">' + escapeHtml(w) + '</span>';
+              var wPy = getPinyinForText(w);
+              return '<span class="word-tag" data-word="' + escapeHtml(w) + '" title="點擊朗讀詞語">' +
+                (wPy ? '<span class="word-tag-py">' + escapeHtml(wPy) + '</span>' : '') +
+                '<span class="tts-tok" data-tts-start="' + s + '" data-tts-end="' + e + '">' + escapeHtml(w) + '</span>' +
+              '</span>';
             }).join('');
           })() + '</div>' +
-          '<div class="action-row" style="margin-top:6px;">' +
+          '<div class="hw-feedback" id="hw-feedback"></div>' +
+          '<div class="action-row" style="margin-top:4px;">' +
             '<button class="btn" id="btn-hw-speak" type="button">🔊 讀音</button>' +
             '<button class="btn" id="btn-hw-pause" type="button" style="display:none;">⏸ 暫停</button>' +
             '<button class="btn" id="btn-hw-guide" type="button">' + (state.showGuide ? '🙈 隱藏描紅' : '👁️ 顯示描紅') + '</button>' +
@@ -1943,7 +2115,7 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
           '</div>' +
           '<div class="action-row">' +
             (state.hwIdx > 0 ? '<button class="btn" id="btn-hw-prev" type="button">⬅️ 上一字</button>' : '') +
-            '<button class="btn btn-primary" id="btn-hw-complete" type="button">' + (state.hwDone[state.hwIdx] ? '✓ 已練完（下一字）' : '✓ 完成這個字！') + '</button>' +
+            '<button class="btn btn-primary" id="btn-hw-complete" type="button">' + (state.hwDone[state.hwIdx] ? '✓ 已練完（下一字）' : '✓ 檢查並完成！') + '</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -1962,6 +2134,12 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
       speakChinese(hwSpoken, document.getElementById('hw-tts-container'), document.getElementById('btn-hw-speak'), document.getElementById('btn-hw-pause'));
     });
     document.getElementById('btn-hw-pause').addEventListener('click', togglePauseSpeech);
+    stage.querySelectorAll('.word-tag').forEach(function(wt) {
+      wt.addEventListener('click', function() {
+        var w = wt.getAttribute('data-word');
+        if (w) speakChinese(w, wt, null, document.getElementById('btn-hw-pause'));
+      });
+    });
     document.getElementById('btn-hw-guide').addEventListener('click', function() {
       state.showGuide = !state.showGuide;
       document.getElementById('hw-guide').style.opacity = state.showGuide ? '1' : '0';
@@ -1971,21 +2149,201 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
       var canvas = document.getElementById('hw-canvas');
       if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
       state.strokeCount = 0;
+      var fb = document.getElementById('hw-feedback');
+      if (fb) { fb.className = 'hw-feedback'; fb.textContent = ''; }
     });
     var prevHw = document.getElementById('btn-hw-prev');
     if (prevHw) prevHw.addEventListener('click', function() { state.hwIdx--; renderStage(); });
     document.getElementById('btn-hw-complete').addEventListener('click', function() {
-      if (!state.hwDone[state.hwIdx] && state.strokeCount < 1) {
-        showToast('先在格子裡寫一寫「' + item.char + '」再按完成喔！✍️');
+      if (state.hwDone[state.hwIdx]) {
+        if (state.hwIdx < items.length - 1) state.hwIdx++;
+        renderStage();
+        return;
+      }
+      var canvas = document.getElementById('hw-canvas');
+      var res = evaluateHandwriting(canvas, item);
+      var fb = document.getElementById('hw-feedback');
+      if (!res.pass) {
+        if (fb) {
+          fb.className = 'hw-feedback show warn';
+          fb.textContent = res.message;
+        }
+        showToast(res.message);
         return;
       }
       state.hwDone[state.hwIdx] = true;
-      showToast('「' + item.char + '」寫得很棒！✨');
-      if (state.hwIdx < items.length - 1) state.hwIdx++;
-      renderStage();
+      if (fb) {
+        fb.className = 'hw-feedback show ok';
+        fb.textContent = res.message;
+      }
+      showToast(res.message);
+      speakChinese(item.char);
+      updateTabsUI();
+      setTimeout(function() {
+        if (state.activeTab !== 'handwriting') return;
+        if (state.hwIdx < items.length - 1) state.hwIdx++;
+        renderStage();
+      }, 950);
     });
     var gotoStory = document.getElementById('btn-goto-story');
     if (gotoStory) gotoStory.addEventListener('click', function() { state.activeTab = 'story'; renderStage(); });
+  }
+
+  function evaluateHandwriting(userCanvas, item) {
+    var ch = String((item && item.char) || '').trim();
+    if (!userCanvas || !ch) return { pass: false, score: 0, message: '請先在格子裡寫字喔！✍️' };
+
+    var S = 128;
+    var refCanvas = document.createElement('canvas');
+    refCanvas.width = S;
+    refCanvas.height = S;
+    var rctx = refCanvas.getContext('2d');
+    var guideEl = document.getElementById('hw-guide');
+    var fontFam = guideEl ? (getComputedStyle(guideEl).fontFamily || 'sans-serif') : 'sans-serif';
+    var fontPx = Math.round(S * 0.73);
+    rctx.fillStyle = '#000000';
+    rctx.font = '400 ' + fontPx + 'px ' + fontFam;
+    rctx.textAlign = 'center';
+    rctx.textBaseline = 'middle';
+    rctx.fillText(ch, S / 2, S / 2 + 2);
+
+    var usrCanvas = document.createElement('canvas');
+    usrCanvas.width = S;
+    usrCanvas.height = S;
+    var uctx = usrCanvas.getContext('2d');
+    uctx.drawImage(userCanvas, 0, 0, S, S);
+
+    function extractMask(ctx) {
+      var data = ctx.getImageData(0, 0, S, S).data;
+      var mask = new Uint8Array(S * S);
+      var count = 0, minX = S, minY = S, maxX = -1, maxY = -1;
+      for (var y = 0; y < S; y++) {
+        for (var x = 0; x < S; x++) {
+          var a = data[(y * S + x) * 4 + 3];
+          if (a > 24) {
+            mask[y * S + x] = 1;
+            count++;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      return { mask: mask, count: count, minX: minX, minY: minY, maxX: maxX, maxY: maxY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    }
+
+    function dilate(mask, radius) {
+      var out = new Uint8Array(S * S);
+      for (var y = 0; y < S; y++) {
+        var y0 = Math.max(0, y - radius), y1 = Math.min(S - 1, y + radius);
+        for (var x = 0; x < S; x++) {
+          if (!mask[y * S + x]) continue;
+          var x0 = Math.max(0, x - radius), x1 = Math.min(S - 1, x + radius);
+          for (var yy = y0; yy <= y1; yy++) {
+            var row = yy * S;
+            for (var xx = x0; xx <= x1; xx++) out[row + xx] = 1;
+          }
+        }
+      }
+      return out;
+    }
+
+    function zoneCosine(rMask, uMask, box) {
+      var G = 8;
+      var rv = new Float32Array(G * G);
+      var uv = new Float32Array(G * G);
+      var bw = Math.max(1, box.w);
+      var bh = Math.max(1, box.h);
+      for (var y = box.minY; y <= box.maxY; y++) {
+        var gy = Math.min(G - 1, Math.floor(((y - box.minY) / bh) * G));
+        for (var x = box.minX; x <= box.maxX; x++) {
+          var gx = Math.min(G - 1, Math.floor(((x - box.minX) / bw) * G));
+          var idx = y * S + x;
+          var gi = gy * G + gx;
+          if (rMask[idx]) rv[gi] += 1;
+          if (uMask[idx]) uv[gi] += 1;
+        }
+      }
+      var dot = 0, nr = 0, nu = 0;
+      for (var k = 0; k < G * G; k++) {
+        dot += rv[k] * uv[k];
+        nr += rv[k] * rv[k];
+        nu += uv[k] * uv[k];
+      }
+      return (nr > 0 && nu > 0) ? (dot / (Math.sqrt(nr) * Math.sqrt(nu))) : 0;
+    }
+
+    function scorePair(rMask, rCount, uMask, uCount, refBox) {
+      var R = 4; // tight ~3.1% radius (~8px on 256px canvas) so wrong chars / X don't blend into a blob
+      var rDil = dilate(rMask, R);
+      var uDil = dilate(uMask, R);
+      var hitRef = 0, hitUsr = 0;
+      for (var i = 0; i < S * S; i++) {
+        if (rMask[i] && uDil[i]) hitRef++;
+        if (uMask[i] && rDil[i]) hitUsr++;
+      }
+      var recall = rCount ? (hitRef / rCount) : 0;
+      var precision = uCount ? (hitUsr / uCount) : 0;
+      var cos = zoneCosine(rMask, uMask, refBox);
+      var f1 = (recall + precision) > 0 ? (2 * recall * precision) / (recall + precision) : 0;
+      var combined = (f1 * 0.65) + (cos * 0.35);
+      return { recall: recall, precision: precision, cos: cos, f1: f1, combined: combined };
+    }
+
+    var ref = extractMask(rctx);
+    var usr = extractMask(uctx);
+
+    if (usr.count < 25 || state.strokeCount < 1) {
+      return { pass: false, score: 0, message: '先在格子裡把「' + ch + '」寫出來再按檢查喔！✍️' };
+    }
+    if (ref.count < 15) {
+      return { pass: usr.count >= 120, score: 80, message: '「' + ch + '」寫得很棒！✨' };
+    }
+    var expectedStrokes = Number(item.strokes) || 1;
+    var minStrokes = expectedStrokes >= 6 ? 3 : (expectedStrokes >= 3 ? 2 : 1);
+    if (state.strokeCount < minStrokes || usr.count < ref.count * 0.32) {
+      return { pass: false, score: Math.round(Math.min(45, (usr.count / ref.count) * 45)), message: '筆畫還太少喔！請把「' + ch + '」每一筆都寫完整 ✍️' };
+    }
+    var densityRatio = usr.count / ref.count;
+    if (densityRatio > 2.6) {
+      return { pass: false, score: 20, message: '塗得太滿囉！按「🧹 重寫」，一筆一畫把「' + ch + '」寫清楚吧～' };
+    }
+
+    var best = scorePair(ref.mask, ref.count, usr.mask, usr.count, ref);
+
+    // Allow neat freehand writing shifted slightly off-center (only when aspect ratio is close)
+    if (usr.w >= 24 && usr.h >= 24 && ref.w >= 16 && ref.h >= 16) {
+      var refAr = ref.w / ref.h;
+      var usrAr = usr.w / usr.h;
+      var arRatio = Math.max(refAr / usrAr, usrAr / refAr);
+      if (arRatio <= 1.45) {
+        var alignCanvas = document.createElement('canvas');
+        alignCanvas.width = S;
+        alignCanvas.height = S;
+        var actx = alignCanvas.getContext('2d');
+        var scale = Math.min(ref.w / usr.w, ref.h / usr.h);
+        var dw = usr.w * scale;
+        var dh = usr.h * scale;
+        var dx = ref.minX + (ref.w - dw) / 2;
+        var dy = ref.minY + (ref.h - dh) / 2;
+        actx.drawImage(usrCanvas, usr.minX, usr.minY, usr.w, usr.h, dx, dy, dw, dh);
+        var alignedUsr = extractMask(actx);
+        if (alignedUsr.count >= 25) {
+          var alignedScore = scorePair(ref.mask, ref.count, alignedUsr.mask, alignedUsr.count, ref);
+          if (alignedScore.combined > best.combined) best = alignedScore;
+        }
+      }
+    }
+
+    var pct = Math.min(99, Math.round(best.combined * 100));
+    if (best.precision < 0.62 || best.cos < 0.68) {
+      return { pass: false, score: pct, message: '字形不太對喔（符合度 ' + pct + '%）！有些筆畫位置跟「' + ch + '」不一樣，按「🧹 重寫」沿著字影再寫一次吧～' };
+    }
+    if (best.recall < 0.60) {
+      return { pass: false, score: pct, message: '「' + ch + '」還差一點點沒寫完（完成度 ' + Math.round(best.recall * 100) + '%）！把缺漏的筆畫補齊試試看～' };
+    }
+    return { pass: true, score: pct, message: '「' + ch + '」寫得超棒！字形準確度 ' + pct + '% ✨' };
   }
 
   function setupHandwritingCanvas() {
@@ -2301,10 +2659,14 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
   }
 
   // ===== LEAGUE MODAL & 1-TAP CHEERS =====
-  function openLeagueModal() {
+  function openLeagueModal(isWelcome) {
     renderLeagueModalContent();
+    var startBtn = document.getElementById('btn-league-start');
+    if (startBtn) {
+      startBtn.textContent = (isWelcome === true) ? '🚀 開始今天的挑戰！' : '👍 回到關卡';
+    }
     document.getElementById('league-modal').classList.add('open');
-    if (state.apiUrl && state.childId && state.token) {
+    if (isWelcome !== true && state.apiUrl && state.childId && state.token) {
       apiGet({ action: 'league', child: state.childId, t: state.token })
         .then(function(res) {
           if (res && res.ok && res.league) {
@@ -2390,11 +2752,11 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
   }
 
   function maybeShowMondayRecap() {
-    if (!state.league || !state.league.lastWeekRecap) return;
+    if (!state.league || !state.league.lastWeekRecap) return false;
     var recap = state.league.lastWeekRecap;
     var seenKey = 'cg3_seen_recap_' + state.childId + '_' + recap.weekId;
     try {
-      if (localStorage.getItem(seenKey)) return;
+      if (localStorage.getItem(seenKey)) return false;
       localStorage.setItem(seenKey, '1');
     } catch (e) {}
     var body = document.getElementById('recap-body');
@@ -2405,6 +2767,7 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
         '</div></div>';
       }).join('');
     document.getElementById('recap-modal').classList.add('open');
+    return true;
   }
 
   // ===== SETTINGS MODAL =====
@@ -2428,8 +2791,11 @@ window.DEFAULT_BANKS = {"milo": {"childId": "milo", "childName": "Milo", "grade"
         renderStage();
       });
     });
-    document.getElementById('btn-open-league').addEventListener('click', openLeagueModal);
+    document.getElementById('btn-open-league').addEventListener('click', function() { openLeagueModal(false); });
     document.getElementById('btn-close-league').addEventListener('click', function() {
+      document.getElementById('league-modal').classList.remove('open');
+    });
+    document.getElementById('btn-league-start').addEventListener('click', function() {
       document.getElementById('league-modal').classList.remove('open');
     });
     document.getElementById('btn-sync').addEventListener('click', function() {
